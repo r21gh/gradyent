@@ -8,7 +8,7 @@ output "firewall_id" {
   value       = aws_networkfirewall_firewall.this.id
 }
 
-# Per-AZ firewall VPC endpoint IDs — used by the env layer to route spoke/egress traffic
+# Per-AZ firewall VPC endpoint IDs - used by the env layer to route spoke/egress traffic
 # through the firewall (the route target for inspected paths).
 output "firewall_endpoint_ids_by_az" {
   description = "Map of AZ => firewall sync-state VPC endpoint ID."

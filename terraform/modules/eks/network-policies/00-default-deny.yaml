@@ -1,4 +1,4 @@
-# Default-deny baseline — apply to EVERY workload namespace.
+# Default-deny baseline - apply to EVERY workload namespace.
 # Nothing in or out until an explicit allow policy re-opens a flow.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
@@ -12,7 +12,7 @@ spec:
     - Egress
   # No ingress/egress rules => deny all.
 ---
-# Allow DNS egress only (CoreDNS) — needed by almost everything, scoped tightly.
+# Allow DNS egress only (CoreDNS) - needed by almost everything, scoped tightly.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:

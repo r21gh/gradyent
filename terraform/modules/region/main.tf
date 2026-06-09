@@ -1,5 +1,5 @@
 ################################################################################
-# Region composition — the full per-region fabric, instantiated once per region.
+# Region composition - the full per-region fabric, instantiated once per region.
 #
 #   3 spoke VPCs (workload / inspection / shared-services)
 #     + KMS CMKs + Transit Gateway hub (segmented route tables)
@@ -13,7 +13,7 @@
 ################################################################################
 
 terraform {
-  required_version = ">= 1.6.0"
+  required_version = ">= 1.10.0"
   required_providers {
     aws = { source = "hashicorp/aws", version = "~> 5.40" }
   }
@@ -53,16 +53,20 @@ module "vpc_shared" {
 }
 
 # ---------------------------------------------------------------------------
-# KMS — one CMK per data domain
+# KMS - one CMK per data domain
 # ---------------------------------------------------------------------------
 module "kms" {
   source      = "../kms"
   name_prefix = var.name_prefix
   keys = {
-    s3-data     = { description = "S3 sensitive data", service = "s3.amazonaws.com" }
-    ebs         = { description = "EBS volumes", service = "ec2.amazonaws.com" }
-    rds         = { description = "RDS storage", service = "rds.amazonaws.com" }
-    logs        = { description = "CloudWatch logs & flow-log archive", service = "logs.amazonaws.com" }
+    s3-data = { description = "S3 sensitive data", grant_services = ["s3.amazonaws.com"] }
+    ebs     = { description = "EBS volumes", grant_services = ["ec2.amazonaws.com"] }
+    rds     = { description = "RDS storage", grant_services = ["rds.amazonaws.com"] }
+    logs = {
+      description = "CloudWatch Logs and the VPC flow-log archive"
+      # CloudWatch Logs and flow-log delivery use the key directly, not through a grant.
+      policy_services = ["logs.${var.region}.amazonaws.com", "delivery.logs.amazonaws.com"]
+    }
     eks-secrets = { description = "EKS secrets envelope encryption" }
   }
   key_administrator_arns = var.key_administrator_arns
@@ -122,7 +126,7 @@ module "endpoints" {
   route_table_ids = [module.vpc_shared.route_table_ids_by_tier["endpoints"]]
   # Interface endpoints are reachable from the whole region supernet (spokes reach them over
   # the TGW). NOTE: cross-VPC private-DNS resolution requires sharing the endpoints' private
-  # hosted zones via Route 53 Resolver rules / a central PHZ — wire that in a dns module
+  # hosted zones via Route 53 Resolver rules / a central PHZ - wire that in a dns module
   # (out of scope here; flagged in docs). Gateway S3/DynamoDB endpoints do NOT cross the TGW,
   # so the workload VPC gets its own (free) gateway endpoints below.
   allowed_cidr_blocks = [var.region_supernet]
@@ -157,7 +161,7 @@ module "firewall" {
 }
 
 # ---------------------------------------------------------------------------
-# Site-to-Site VPN — failover path (regional). Skipped when customer_gateways = {}.
+# Site-to-Site VPN - failover path (regional). Skipped when customer_gateways = {}.
 # ---------------------------------------------------------------------------
 module "vpn" {
   source = "../vpn"
@@ -175,7 +179,7 @@ module "vpn" {
 }
 
 # ---------------------------------------------------------------------------
-# Observability (flow logs, alarms, dashboard) — includes VPN + DX composite.
+# Observability (flow logs, alarms, dashboard) - includes VPN + DX composite.
 # ---------------------------------------------------------------------------
 module "observability" {
   source              = "../observability"

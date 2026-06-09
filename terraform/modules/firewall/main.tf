@@ -1,14 +1,13 @@
-################################################################################
-# AWS Network Firewall — centralized, stateful egress/east-west inspection.
+# AWS Network Firewall: one central place to inspect outbound and east-west traffic.
 #
-#   * Default-deny egress: a stateful domain ALLOW-LIST permits only named FQDNs; the policy's
-#     default stateful action drops the rest. Sensitive data cannot exfiltrate to arbitrary hosts.
-#   * Strict-order rule evaluation for predictable, auditable policy.
-#   * Alert + flow logging to an encrypted CloudWatch log group.
+# Egress is default-deny. The stateful policy only lets through the domains on the
+# allow-list and drops everything else, so a compromised workload cannot quietly ship
+# sensitive data out to some random host. Rules are evaluated in strict order so the
+# policy is predictable and easy to audit, and both alert and flow logs go to an
+# encrypted CloudWatch log group.
 #
-# Routing of traffic THROUGH the firewall (TGW appliance-mode + route tables) is wired in the
-# env layer; this module owns the firewall, its policy, and logging.
-################################################################################
+# This module owns the firewall, its policy, and its logging. Steering traffic through
+# it (TGW appliance mode plus route tables) is done in the env layer.
 
 locals {
   base_tags = merge(var.tags, { Module = "firewall" })

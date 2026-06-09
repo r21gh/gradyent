@@ -5,14 +5,20 @@ variable "name_prefix" {
 
 variable "keys" {
   description = <<-EOT
-    Map of logical key name => settings. One customer-managed CMK per data domain so blast
-    radius and key policies are isolated (e.g. "s3-data", "ebs", "rds", "logs", "eks-secrets").
-      description : human description.
-      service     : AWS service principal allowed to use the key via grants (e.g. "s3.amazonaws.com").
+    One customer-managed CMK per data domain, so blast radius and key policies stay isolated
+    (for example "s3-data", "ebs", "rds", "logs", "eks-secrets").
+
+    Each entry:
+      description     : what the key protects.
+      grant_services  : AWS resource services that use the key through KMS grants
+                        (s3, ebs/ec2, rds, eks). These set GrantIsForAWSResource = true.
+      policy_services : services that need usage permission directly in the key policy
+                        rather than via a grant (CloudWatch Logs, VPC flow-log delivery).
   EOT
   type = map(object({
-    description = string
-    service     = optional(string)
+    description     = string
+    grant_services  = optional(list(string), [])
+    policy_services = optional(list(string), [])
   }))
 }
 
@@ -26,10 +32,15 @@ variable "deletion_window_in_days" {
   description = "Waiting period before a scheduled key deletion completes."
   type        = number
   default     = 30
+
+  validation {
+    condition     = var.deletion_window_in_days >= 7 && var.deletion_window_in_days <= 30
+    error_message = "deletion_window_in_days must be between 7 and 30 (KMS limit)."
+  }
 }
 
 variable "key_administrator_arns" {
-  description = "IAM principals allowed to ADMINISTER the keys (separate from users — least privilege)."
+  description = "IAM principals allowed to ADMINISTER the keys (kept separate from users)."
   type        = list(string)
   default     = []
 }

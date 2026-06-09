@@ -1,5 +1,5 @@
 ################################################################################
-# Direct Connect — the PRIMARY on-prem<->AWS path.
+# Direct Connect - the PRIMARY on-prem<->AWS path.
 #
 #   * DX Gateway (global) fans the single circuit out to a TGW in EACH region.
 #   * Transit VIF carries BGP; on-prem prefers DX via local-pref (see docs/design.md#routing).

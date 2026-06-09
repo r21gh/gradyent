@@ -1,17 +1,17 @@
-# Observability Roadmap — CloudWatch baseline → LGTM
+# Observability Roadmap - CloudWatch baseline → LGTM
 
 Two phases. **Phase 1 ships in this repo** (AWS-native). **Phase 2 (LGTM) is recommended and
-documented here but deliberately not implemented** — the network code stands on its own, and
+documented here but deliberately not implemented** - the network code stands on its own, and
 LGTM is adopted once the platform team is ready to own a Grafana stack.
 
-## Phase 1 — CloudWatch baseline (IMPLEMENTED)
+## Phase 1 - CloudWatch baseline (IMPLEMENTED)
 
 `terraform/modules/observability` provisions:
 
 - **Metrics & alarms** on the signals that matter for hybrid connectivity:
   - VPN `TunnelState` per tunnel → *any tunnel down* (warn) and *all tunnels down* (critical).
   - Direct Connect `ConnectionState` + BGP state → *DX down* (critical).
-  - A **composite alarm** that reports **"degraded — running on VPN"** vs. **"full outage"** so
+  - A **composite alarm** that reports **"degraded - running on VPN"** vs. **"full outage"** so
     on-call knows whether failover already saved them.
   - TGW `PacketDropCount`, throughput; flow-log-derived anomalies.
 - **VPC Flow Logs** → CloudWatch Logs (live query) + S3 (archive, lifecycle → Glacier).
@@ -22,7 +22,7 @@ LGTM is adopted once the platform team is ready to own a Grafana stack.
 Why CloudWatch first: zero new infrastructure to operate, native to every resource here, and
 sufficient to meet "VPN tunnel status monitoring, flow logs, dashboards, alerting" on day one.
 
-## Phase 2 — LGTM (ROADMAP, NOT in this repo)
+## Phase 2 - LGTM (ROADMAP, NOT in this repo)
 
 **Goal:** one pane of glass across **AWS + on-prem + Kubernetes**, longer/cheaper retention,
 richer alerting and correlation than CloudWatch offers, and no per-dashboard AWS cost.
@@ -42,7 +42,7 @@ CloudWatch Logs ─────(Subscription Filter → Firehose)─┼──►
 EKS / on-prem ───────(Prometheus + Promtail + OTel SDK)┘
 ```
 
-- AWS signals reach LGTM via a **CloudWatch metric stream** and a **log subscription filter** —
+- AWS signals reach LGTM via a **CloudWatch metric stream** and a **log subscription filter** -
   both are additive; nothing in `modules/observability` changes.
 - Kubernetes and on-prem emit straight to the collectors, finally unifying hybrid telemetry
   that CloudWatch can only see the AWS half of.
@@ -50,9 +50,9 @@ EKS / on-prem ───────(Prometheus + Promtail + OTel SDK)┘
 ### Deployment sketch (when Phase 2 is approved)
 
 - Run **Grafana Mimir/Loki/Tempo** on EKS in the shared-services tier (or **Grafana Cloud** if
-  managed is preferred — the same data model either way).
+  managed is preferred - the same data model either way).
 - **Reachability stays private**: collectors and the stack talk over the existing private
-  network / PrivateLink — no new public exposure.
+  network / PrivateLink - no new public exposure.
 - IaC would live in a **separate `terraform/modules/observability-lgtm` + Helm/GitOps**, kept
   out of the network modules so the two concerns version independently.
 

@@ -1,8 +1,8 @@
-# Diagram 2 — Routing & DX→VPN failover
+# Diagram 2 - Routing & DX→VPN failover
 
 End-to-end **BGP**. On-prem advertises `10.0.0.0/16` over **both** DX and VPN; AWS advertises
 the VPC/region prefixes back. DX is preferred while healthy; failover is automatic via BGP
-withdrawal — no human action and no Terraform apply.
+withdrawal - no human action and no Terraform apply.
 
 ```mermaid
 flowchart LR
@@ -24,7 +24,7 @@ flowchart LR
     class RTR,DXGW hot;
 ```
 
-## Steady state vs. failure — decision logic
+## Steady state vs. failure - decision logic
 
 ```mermaid
 flowchart TD
@@ -48,7 +48,7 @@ flowchart TD
 
 **Convergence:** BGP hold-timer default 90s; tuned to **30s hold / 10s keepalive** so DX→VPN
 cutover completes in well under a minute. Tunnels stay **up** (IPsec established) at all times,
-so failover is a routing decision, not a tunnel-bring-up — sub-second once BGP reconverges.
+so failover is a routing decision, not a tunnel-bring-up - sub-second once BGP reconverges.
 
-**Why dynamic (BGP) over static routing** — see `docs/design.md#routing` for the full
+**Why dynamic (BGP) over static routing** - see `docs/design.md#routing` for the full
 justification (automatic failover, ECMP, zero route-table churn, prefix-level control).

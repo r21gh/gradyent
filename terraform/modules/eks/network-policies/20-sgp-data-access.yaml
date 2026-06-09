@@ -1,4 +1,4 @@
-# SecurityGroupPolicy (AWS VPC CNI) — bind pods to an AWS security group so segmentation is
+# SecurityGroupPolicy (AWS VPC CNI) - bind pods to an AWS security group so segmentation is
 # enforced at the ENI/SG layer in addition to NetworkPolicy. Only the data-access tier gets the
 # security group permitted (by SG rules, managed in Terraform) to reach the data-store VPC
 # endpoints; no other tier's pods can even open the connection.

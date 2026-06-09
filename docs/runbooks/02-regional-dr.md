@@ -1,10 +1,10 @@
-# Runbook 02 — Regional disaster recovery (eu-west-1 → eu-central-1)
+# Runbook 02 - Regional disaster recovery (eu-west-1 → eu-central-1)
 
-**Use when:** `eu-west-1` (primary) suffers a **regional** failure — not a connectivity blip
+**Use when:** `eu-west-1` (primary) suffers a **regional** failure - not a connectivity blip
 (see runbook 01) and not a single-AZ event (handled by multi-AZ automatically).
 **Targets:** RPO ≤ 5 min, RTO ≤ 30 min. **DR model:** warm standby.
 
-## 0. Declare a disaster (gate — don't skip)
+## 0. Declare a disaster (gate - don't skip)
 
 Promotion is disruptive and failback is non-trivial. Declare DR only when **all** hold:
 
@@ -30,7 +30,7 @@ Verify replication lag is within RPO before promoting (if lag > 5 min, note pote
 ```bash
 # Promote the cross-region RDS read-replica to standalone primary
 aws rds promote-read-replica --db-instance-identifier <dr-replica-id> --region eu-central-1
-# S3 CRR target is already a full copy; no promotion needed — flip app config to DR bucket.
+# S3 CRR target is already a full copy; no promotion needed - flip app config to DR bucket.
 ```
 
 ## 3. Scale compute (warm → full)
@@ -53,7 +53,7 @@ aws route53 change-resource-record-sets --hosted-zone-id <zone> \
 ```
 
 On-prem reaches the DR region over the **same DX** (DX Gateway is associated to both TGWs) and
-the VPN backup — no new circuit needed.
+the VPN backup - no new circuit needed.
 
 ## 5. Verify
 
@@ -64,11 +64,11 @@ the VPN backup — no new circuit needed.
 ## 6. Failback (planned, after primary recovers)
 
 1. Re-establish replication **in reverse** (eu-central-1 → eu-west-1); let it catch up.
-2. Schedule a **maintenance window** — failback is planned, not reactive.
+2. Schedule a **maintenance window** - failback is planned, not reactive.
 3. Promote eu-west-1, scale it up, shift Route 53 back, scale eu-central-1 back to warm.
 4. Post-incident review: actual RPO/RTO vs. target; update this runbook.
 
 ## Quarterly DR drill (do NOT wait for a real disaster)
 
-Run steps 1–5 against an isolated test record/namespace each quarter. A warm standby that is
+Run steps 1-5 against an isolated test record/namespace each quarter. A warm standby that is
 never exercised is a cold standby with extra cost. Record measured RTO/RPO each drill.

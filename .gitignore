@@ -13,7 +13,8 @@ override.tf.json
 *_override.tf.json
 .terraformrc
 terraform.rc
-.terraform.lock.hcl
+# Note: .terraform.lock.hcl is intentionally NOT ignored. Commit it for root stacks so
+# provider versions are reproducible across machines and CI.
 
 # Secrets / local
 *.pem

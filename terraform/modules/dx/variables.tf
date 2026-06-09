@@ -1,5 +1,5 @@
 variable "name_prefix" {
-  description = "Org/env prefix for resource names, e.g. \"acme-prod\"."
+  description = "Org/env prefix for resource names, e.g. \"gradyent-prod\"."
   type        = string
 }
 

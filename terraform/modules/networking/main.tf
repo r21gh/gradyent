@@ -1,12 +1,12 @@
-################################################################################
-# Networking module — one VPC with private, tiered subnets across AZs.
+# Networking module: one VPC with private, tiered subnets spread across AZs.
 #
-# Design intent:
-#   * Private-by-default: no Internet Gateway unless explicitly requested (never for workload).
-#   * Tiered subnets (e.g. workload / data / tgw / firewall) each in their own CIDR block,
-#     spread across AZs, so segmentation (NACLs, route tables) is per-tier.
-#   * Route tables and NACLs are created per tier; the caller wires TGW/firewall routes.
-################################################################################
+# A few things this module sticks to:
+#   - Private by default. There is no internet gateway unless you ask for one, and the
+#     workload VPC never asks.
+#   - Each tier (for example workload, data, tgw, firewall) gets its own CIDR block and
+#     a subnet in every AZ, so we can segment per tier with route tables and NACLs.
+#   - This module only builds the VPC. The caller adds the TGW and firewall routes, so
+#     the module stays out of the business of how it gets connected.
 
 locals {
   # Deterministic, non-overlapping CIDRs:
@@ -58,7 +58,7 @@ resource "aws_subnet" "this" {
   availability_zone = each.value.az
   cidr_block        = each.value.cidr_block
 
-  # Never auto-assign public IPs — sensitive workloads stay private.
+  # Never auto-assign public IPs - sensitive workloads stay private.
   map_public_ip_on_launch = false
 
   tags = merge(local.base_tags, {
@@ -83,7 +83,7 @@ resource "aws_route_table_association" "this" {
   route_table_id = aws_route_table.tier[each.value.tier].id
 }
 
-# Per-tier Network ACL — stateless guardrail beneath the (stateful) security groups.
+# Per-tier Network ACL - stateless guardrail beneath the (stateful) security groups.
 # Default posture: allow intra-VPC both ways + return traffic; deny is the implicit default.
 # Tighten per tier in the env layer for stricter segmentation (e.g. data tier ingress).
 resource "aws_network_acl" "tier" {

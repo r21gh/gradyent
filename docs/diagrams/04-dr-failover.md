@@ -1,19 +1,19 @@
-# Diagram 4 — Regional disaster recovery (warm standby)
+# Diagram 4 - Regional disaster recovery (warm standby)
 
-`eu-west-1` is active; `eu-central-1` runs a **warm standby** — full network plane always on,
+`eu-west-1` is active; `eu-central-1` runs a **warm standby** - full network plane always on,
 compute pre-provisioned at reduced scale, data continuously replicated. DR is a **promotion**,
 not a build-from-scratch.
 
 ```mermaid
 flowchart LR
-    subgraph PRIM["eu-west-1 — ACTIVE"]
+    subgraph PRIM["eu-west-1 - ACTIVE"]
         direction TB
-        P_EKS["EKS — full scale"]
+        P_EKS["EKS - full scale"]
         P_DATA["S3 / RDS / feature store"]
     end
-    subgraph DRR["eu-central-1 — WARM STANDBY"]
+    subgraph DRR["eu-central-1 - WARM STANDBY"]
         direction TB
-        D_EKS["EKS — min nodes<br/>(scaled on promote)"]
+        D_EKS["EKS - min nodes<br/>(scaled on promote)"]
         D_DATA["S3 (CRR target)<br/>RDS read-replica"]
     end
 
@@ -43,7 +43,7 @@ sequenceDiagram
     participant DNS as Route53
 
     HC->>OPS: Primary endpoint unhealthy (3× 30s)
-    OPS->>OPS: Confirm regional (not app) outage — runbook gate
+    OPS->>OPS: Confirm regional (not app) outage - runbook gate
     OPS->>DB: Promote read-replica to primary
     OPS->>DR: Scale EKS node groups to production size
     DR-->>OPS: Workloads READY (warm: images cached, infra up)
@@ -58,5 +58,5 @@ sequenceDiagram
   write-consistency complexity for a single-writer ML data store.
 - **vs. pilot-light/backup-restore:** network plane, endpoints, and replicated data are
   *already live* in `eu-central-1`, so RTO is minutes (scale + promote + DNS), not hours.
-- The **network layer is effectively active/active** — both regions' TGWs and endpoints are
+- The **network layer is effectively active/active** - both regions' TGWs and endpoints are
   always up; only the *compute/data tier* is standby. Failover is therefore low-risk.

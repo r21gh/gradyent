@@ -1,9 +1,9 @@
 ################################################################################
-# Operational dashboard — single pane for hybrid connectivity health.
+# Operational dashboard - single pane for hybrid connectivity health.
 ################################################################################
 
 locals {
-  # NOTE: do NOT flatten — CloudWatch dashboard metrics are an array of metric-arrays, and
+  # NOTE: do NOT flatten - CloudWatch dashboard metrics are an array of metric-arrays, and
   # flatten() is recursive and would destroy each metric-array's structure.
   vpn_state_metrics = [
     for label, id in var.vpn_connections :
@@ -15,7 +15,7 @@ locals {
       [
         {
           type       = "text", x = 0, y = 0, width = 24, height = 2,
-          properties = { markdown = "# ${var.name_prefix} — Hybrid Connectivity\nDX (primary) · VPN (failover) · Transit Gateway. Tunnel state 1=up, 0=down." }
+          properties = { markdown = "# ${var.name_prefix} - Hybrid Connectivity\nDX (primary) · VPN (failover) · Transit Gateway. Tunnel state 1=up, 0=down." }
         },
         {
           type = "metric", x = 0, y = 2, width = 12, height = 6,

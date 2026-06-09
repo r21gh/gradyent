@@ -60,7 +60,7 @@ resource "aws_cloudwatch_metric_alarm" "dx_connection_down" {
   count = var.dx_connection_id != null ? 1 : 0
 
   alarm_name          = "${var.name_prefix}-dx-connection-down"
-  alarm_description   = "Direct Connect connection is DOWN — traffic should fail over to VPN."
+  alarm_description   = "Direct Connect connection is DOWN - traffic should fail over to VPN."
   namespace           = "AWS/DX"
   metric_name         = "ConnectionState"
   dimensions          = { ConnectionId = var.dx_connection_id }
@@ -110,7 +110,7 @@ resource "aws_cloudwatch_composite_alarm" "degraded" {
   count = var.dx_connection_id != null && length(var.vpn_connections) > 0 ? 1 : 0
 
   alarm_name        = "${var.name_prefix}-connectivity-degraded"
-  alarm_description = "DX is down but at least one VPN path is up — running on backup, investigate."
+  alarm_description = "DX is down but at least one VPN path is up - running on backup, investigate."
   # DX down AND NOT all VPN down.
   alarm_rule = "${local.dx_down_rule} AND NOT (${local.vpn_down_rule})"
 
@@ -123,7 +123,7 @@ resource "aws_cloudwatch_composite_alarm" "outage" {
   count = var.dx_connection_id != null && length(var.vpn_connections) > 0 ? 1 : 0
 
   alarm_name        = "${var.name_prefix}-connectivity-outage"
-  alarm_description = "DX down AND all VPN connections down — on-prem<->AWS connectivity LOST (SEV1)."
+  alarm_description = "DX down AND all VPN connections down - on-prem<->AWS connectivity LOST (SEV1)."
   alarm_rule        = "${local.dx_down_rule} AND ${local.vpn_down_rule}"
 
   alarm_actions = [aws_sns_topic.alarms.arn]

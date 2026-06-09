@@ -1,4 +1,4 @@
-# Terraform — layout & apply order
+# Terraform - layout & apply order
 
 ```
 modules/
@@ -10,7 +10,7 @@ modules/
   firewall/         AWS Network Firewall (egress allow-list) + logging
   kms/              customer-managed CMKs (admin/user separation, rotation)
   observability/    flow logs + VPN/DX/TGW alarms + composite + dashboard + SNS
-  eks/              SKELETON — network-relevant config + NetworkPolicy/SGP manifests
+  eks/              SKELETON - network-relevant config + NetworkPolicy/SGP manifests
   region/           composition: assembles the full per-region fabric
 envs/
   prod-primary/     eu-west-1  (active)  -> module.region + EKS + VPN

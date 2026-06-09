@@ -1,5 +1,5 @@
 output "transit_gateway_id" {
-  description = "DR TGW ID — feed into global/dx-gateway association and cross-region peering."
+  description = "DR TGW ID - feed into global/dx-gateway association and cross-region peering."
   value       = module.region.transit_gateway_id
 }
 

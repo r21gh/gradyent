@@ -1,12 +1,14 @@
-################################################################################
-# Redundant Site-to-Site VPN — the FAILOVER path for Direct Connect.
+# Redundant Site-to-Site VPN. This is the backup path that takes over when Direct
+# Connect is down.
 #
-#   * One customer gateway + one VPN connection per on-prem device (>=2)  -> 4 tunnels.
-#   * Dynamic routing (BGP) so DX->VPN failover is automatic and ECMP load-shares.
-#   * Tunnels initiated by AWS (startup_action=start) and kept up -> failover is routing-only.
-#   * Strong crypto only: IKEv2, AES-GCM, SHA-2, ECP DH groups (see variables for the baseline).
-#   * Pre-shared keys sourced from Secrets Manager, never hard-coded in state inputs.
-################################################################################
+# We create one customer gateway and one VPN connection per on-prem device, and ask
+# for at least two devices, which gives four tunnels in total. Routing is BGP, so the
+# switch from Direct Connect to VPN happens on its own and traffic spreads across the
+# tunnels with ECMP. AWS initiates the tunnels and keeps them up, so a failover is just
+# a routing change rather than a tunnel having to come up from cold.
+#
+# Only strong crypto is allowed (IKEv2, AES-GCM, SHA-2, elliptic-curve DH groups; see
+# variables.tf). The pre-shared keys come from Secrets Manager, never from plain inputs.
 
 locals {
   base_tags = merge(var.tags, { Module = "vpn" })

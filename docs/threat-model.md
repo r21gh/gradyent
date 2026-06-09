@@ -11,7 +11,7 @@ boundaries, threats, and the mitigations implemented (or skeletoned) in this rep
 | Sensitive training/inference data (in transit on-prem↔AWS, at rest in S3/RDS) | **High** |
 | Model artifacts & feature store | High |
 | KMS key material / data-encryption keys | **Critical** |
-| BGP control plane (route advertisements) | High — route hijack = traffic interception |
+| BGP control plane (route advertisements) | High - route hijack = traffic interception |
 | Credentials / IAM roles for pipeline | High |
 | Network telemetry (flow logs) | Medium |
 
@@ -56,7 +56,7 @@ boundaries, threats, and the mitigations implemented (or skeletoned) in this rep
 
 ### Elevation of privilege
 - **Lateral movement after pod compromise.** → **default-deny NetworkPolicies**,
-  Security-Groups-for-Pods, namespace/tier isolation, NACL guardrails — a compromised
+  Security-Groups-for-Pods, namespace/tier isolation, NACL guardrails - a compromised
   ingestion pod cannot reach the data namespace or KMS endpoint.
 - **Over-broad IAM/KMS.** → least-privilege key policies and IAM, scoped endpoint policies,
   Security Hub CIS checks to catch drift.
@@ -65,7 +65,7 @@ boundaries, threats, and the mitigations implemented (or skeletoned) in this rep
 
 | Risk | Status |
 |------|--------|
-| Single DX circuit — outage during DX maintenance falls back to VPN bandwidth | Accepted; dual-DX upgrade documented (`docs/cost-estimate.md`). |
+| Single DX circuit - outage during DX maintenance falls back to VPN bandwidth | Accepted; dual-DX upgrade documented (`docs/cost-estimate.md`). |
 | On-prem security posture | Out of scope of this repo; assumed hardened. |
 | Insider threat with KMS admin | Mitigated by key-policy separation + CloudTrail; not eliminated. |
 | Supply-chain (container images) | Out of network scope; ECR scan + signed images recommended in EKS skeleton. |

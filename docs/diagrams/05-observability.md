@@ -1,4 +1,4 @@
-# Diagram 5 — Observability data flow (CloudWatch baseline → LGTM)
+# Diagram 5 - Observability data flow (CloudWatch baseline → LGTM)
 
 **Phase 1 (implemented):** AWS-native. VPN/DX/TGW metrics → CloudWatch alarms → SNS;
 VPC Flow Logs → CloudWatch Logs + S3; one operational dashboard.
@@ -15,7 +15,7 @@ flowchart TB
         TM["Traffic Mirroring (on-demand pcap)"]
     end
 
-    subgraph PHASE1["Phase 1 — CloudWatch (IMPLEMENTED)"]
+    subgraph PHASE1["Phase 1 - CloudWatch (IMPLEMENTED)"]
         CWM["CloudWatch Metrics"]
         CWL["CloudWatch Logs"]
         ALARM["CloudWatch Alarms<br/>tunnel down / DX down / drops"]
@@ -24,7 +24,7 @@ flowchart TB
         S3L["S3 (flow-log archive, lifecycle→Glacier)"]
     end
 
-    subgraph PHASE2["Phase 2 — LGTM (ROADMAP, not implemented)"]
+    subgraph PHASE2["Phase 2 - LGTM (ROADMAP, not implemented)"]
         OTEL["OTel Collector / FluentBit / YACE exporter"]
         MIMIR["Mimir (metrics)"]
         LOKI["Loki (flow + app logs)"]

@@ -1,11 +1,19 @@
 variable "name_prefix" {
-  description = "Org/env/region prefix for resource names, e.g. \"acme-prod-euw1\"."
+  description = "Org/env/region prefix for resource names, e.g. \"gradyent-prod-euw1\"."
   type        = string
 }
 
 variable "amazon_side_asn" {
   description = "Amazon-side BGP ASN for this Transit Gateway (must be unique per region in the design)."
   type        = number
+
+  validation {
+    condition = (
+      (var.amazon_side_asn >= 64512 && var.amazon_side_asn <= 65534) ||
+      (var.amazon_side_asn >= 4200000000 && var.amazon_side_asn <= 4294967294)
+    )
+    error_message = "Use a private ASN: 64512-65534 (16-bit) or 4200000000-4294967294 (32-bit)."
+  }
 }
 
 variable "route_table_names" {

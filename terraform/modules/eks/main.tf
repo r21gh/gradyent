@@ -1,11 +1,11 @@
 ################################################################################
-# EKS — SKELETON. Only network-relevant configuration is implemented; cluster/node
+# EKS - SKELETON. Only network-relevant configuration is implemented; cluster/node
 # detail is left as TODO (see README.md). The purpose here is to anchor the k8s
 # segmentation design, not to ship a complete platform.
 ################################################################################
 
 terraform {
-  required_version = ">= 1.6.0"
+  required_version = ">= 1.10.0"
   required_providers {
     aws = {
       source  = "hashicorp/aws"
@@ -27,8 +27,9 @@ variable "secrets_kms_key_arn" {
   description = "KMS CMK ARN for EKS secrets envelope encryption."
 }
 variable "kubernetes_version" {
-  type    = string
-  default = "1.30"
+  description = "EKS control-plane version. Track the latest version EKS supports; confirm it is GA before applying."
+  type        = string
+  default     = "1.35"
 }
 variable "tags" {
   type    = map(string)

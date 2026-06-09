@@ -4,7 +4,7 @@ variable "name" {
 }
 
 variable "name_prefix" {
-  description = "Org/env/region prefix applied to all resource names, e.g. \"acme-prod-euw1\"."
+  description = "Org/env/region prefix applied to all resource names, e.g. \"gradyent-prod-euw1\"."
   type        = string
 }
 
@@ -32,7 +32,7 @@ variable "subnet_tiers" {
   description = <<-EOT
     Ordered list of subnet tier names. Each tier gets a dedicated CIDR block carved from the
     VPC, then one subnet per AZ inside that block. Order is significant and must stay stable
-    (it determines each tier's CIDR) — append new tiers, never reorder.
+    (it determines each tier's CIDR) - append new tiers, never reorder.
     Example: ["workload", "data", "tgw", "firewall"].
   EOT
   type        = list(string)

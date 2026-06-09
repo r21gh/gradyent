@@ -24,4 +24,4 @@ customer_gateways = {
 
 key_administrator_arns = ["arn:aws:iam::111122223333:role/kms-admin"]
 key_user_arns          = ["arn:aws:iam::111122223333:role/ml-pipeline"]
-alarm_subscriptions    = { email = "netops@acme.io" }
+alarm_subscriptions    = { email = "netops@gradyent.com" }

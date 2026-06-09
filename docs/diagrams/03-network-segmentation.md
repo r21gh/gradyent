@@ -1,4 +1,4 @@
-# Diagram 3 — Network segmentation across the k8s cluster
+# Diagram 3 - Network segmentation across the k8s cluster
 
 Defense in depth, four enforcement layers. Traffic from on-prem is inspected centrally
 (Network Firewall) before it reaches the workload VPC, then segmented again **inside** EKS by
@@ -8,13 +8,13 @@ security-group-per-pod and **default-deny** Kubernetes NetworkPolicies per tier.
 flowchart TB
     ONPREM["On-prem clients<br/>10.0.0.0/16"] --> TGW{{"Transit Gateway"}}
 
-    subgraph INSP["Inspection VPC — centralized egress/east-west filtering"]
+    subgraph INSP["Inspection VPC - centralized egress/east-west filtering"]
         NFW["AWS Network Firewall<br/>stateful rules + Suricata IPS<br/>domain allow-list for egress"]
     end
     TGW -->|"all inter-VPC + egress<br/>routed through firewall"| NFW
     NFW --> TGW
 
-    subgraph WORK["Workload VPC 10.10.0.0/16  (private only — no IGW)"]
+    subgraph WORK["Workload VPC 10.10.0.0/16  (private only - no IGW)"]
         direction TB
         subgraph NACL["Subnet tier (NACL boundary per tier)"]
           direction TB
@@ -53,4 +53,4 @@ flowchart TB
 **Default-deny is the baseline at the pod layer:** every namespace ships a
 `default-deny-all` NetworkPolicy; flows are then re-opened explicitly (e.g. ingestion→training
 on `:8080` only). The `data-access` namespace is the only one permitted to reach the data-store
-endpoints, and only via PrivateLink — sensitive data never traverses the public internet.
+endpoints, and only via PrivateLink - sensitive data never traverses the public internet.

@@ -1,7 +1,7 @@
 # Assumptions Log
 
 No guidance was provided on IP ranges, regions, naming, or RPO/RTO. These are the
-decisions I made and would confirm with stakeholders on day one. Each is reversible — they
+decisions I made and would confirm with stakeholders on day one. Each is reversible - they
 are surfaced as Terraform variables, not hard-coded.
 
 ## Regions & data residency
@@ -15,23 +15,23 @@ are surfaced as Terraform variables, not hard-coded.
 ## IP address plan
 
 Single RFC1918 supernet `10.0.0.0/8`, carved so on-prem and each region never overlap
-(required for routed connectivity — overlapping CIDRs break BGP/route propagation).
+(required for routed connectivity - overlapping CIDRs break BGP/route propagation).
 
 | Network | CIDR | Notes |
 |---------|------|-------|
 | On-prem data center | `10.0.0.0/16` | Advertised into AWS via BGP over DX + VPN. |
-| Reserved (future on-prem / branch) | `10.1.0.0/16` – `10.9.0.0/16` | Headroom. |
+| Reserved (future on-prem / branch) | `10.1.0.0/16` - `10.9.0.0/16` | Headroom. |
 | **Primary region** (`eu-west-1`) | `10.10.0.0/14` | Covers the three spoke VPCs below. |
-| — Workload VPC (EKS) | `10.10.0.0/16` | Private subnets only. |
-| — Inspection VPC | `10.11.0.0/16` | AWS Network Firewall. |
-| — Shared-services VPC | `10.12.0.0/16` | VPC endpoints, DNS, CI runners. |
+| - Workload VPC (EKS) | `10.10.0.0/16` | Private subnets only. |
+| - Inspection VPC | `10.11.0.0/16` | AWS Network Firewall. |
+| - Shared-services VPC | `10.12.0.0/16` | VPC endpoints, DNS, CI runners. |
 | **DR region** (`eu-central-1`) | `10.20.0.0/14` | Mirrors primary, non-overlapping. |
-| — Workload VPC (EKS) | `10.20.0.0/16` | |
-| — Inspection VPC | `10.21.0.0/16` | |
-| — Shared-services VPC | `10.22.0.0/16` | |
+| - Workload VPC (EKS) | `10.20.0.0/16` | |
+| - Inspection VPC | `10.21.0.0/16` | |
+| - Shared-services VPC | `10.22.0.0/16` | |
 
 Per-VPC subnetting: 3 AZs × {private-workload, private-data, tgw-attachment, firewall}
-`/20`–`/24` subnets. See `terraform/modules/networking`.
+`/20`-`/24` subnets. See `terraform/modules/networking`.
 
 ## BGP / ASN plan
 
@@ -39,8 +39,8 @@ Per-VPC subnetting: 3 AZs × {private-workload, private-data, tgw-attachment, fi
 |--------|-----|-------|
 | On-prem (customer) | `65000` | Private ASN. |
 | Direct Connect Gateway | `64512` | Amazon-side ASN for DXGW. |
-| Transit Gateway — primary | `64513` | |
-| Transit Gateway — DR | `64514` | Distinct ASN keeps cross-region peering routing unambiguous. |
+| Transit Gateway - primary | `64513` | |
+| Transit Gateway - DR | `64514` | Distinct ASN keeps cross-region peering routing unambiguous. |
 
 **Route preference:** on-prem advertises the same prefixes over both DX and VPN. DX is made
 primary by (a) AWS preferring DX over VPN for the same prefix by default on a TGW, and
@@ -53,7 +53,7 @@ prepending VPN advertisements. See `docs/design.md#routing`.
 |--------|--------|-------|
 | Connectivity availability | 99.99% | Dual-path (DX + VPN), each redundant. |
 | **RPO** | ≤ 5 min | Async S3 CRR + DB replication; warm standby. |
-| **RTO** | ≤ 30 min | Warm standby — capacity pre-provisioned at reduced scale, scaled on failover. |
+| **RTO** | ≤ 30 min | Warm standby - capacity pre-provisioned at reduced scale, scaled on failover. |
 | DR strategy | **Warm standby** | Cheaper than hot/active-active, far faster than pilot-light/backup-restore. |
 
 ## VPN posture
@@ -74,5 +74,5 @@ prepending VPN advertisements. See `docs/design.md#routing`.
 
 ## Naming convention
 
-`{org}-{env}-{region-short}-{component}` — e.g. `acme-prod-euw1-tgw`,
-`acme-prod-euc1-vpn-a`. `region-short`: `euw1`, `euc1`. Driven by a `name_prefix` local.
+`{org}-{env}-{region-short}-{component}` - e.g. `gradyent-prod-euw1-tgw`,
+`gradyent-prod-euc1-vpn-a`. `region-short`: `euw1`, `euc1`. Driven by a `name_prefix` local.

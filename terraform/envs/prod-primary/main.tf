@@ -1,11 +1,11 @@
 ################################################################################
-# prod-primary (eu-west-1) — ACTIVE region.
+# prod-primary (eu-west-1) - ACTIVE region.
 # Full fabric + on-prem VPN failover terminating here. DX Gateway is global
 # (terraform/global/dx-gateway) and associates to this region's TGW.
 ################################################################################
 
 locals {
-  name_prefix = "acme-prod-euw1"
+  name_prefix = "gradyent-prod-euw1"
 }
 
 module "region" {
@@ -34,7 +34,7 @@ module "region" {
   tags = { Stack = "prod-primary" }
 }
 
-# EKS workload cluster (skeleton) — wired to workload-tier subnets + secrets CMK.
+# EKS workload cluster (skeleton) - wired to workload-tier subnets + secrets CMK.
 module "eks" {
   source              = "../../modules/eks"
   name_prefix         = local.name_prefix

@@ -1,5 +1,5 @@
 variable "name_prefix" {
-  description = "Org/env/region prefix for resource names, e.g. \"acme-prod-euw1\"."
+  description = "Org/env/region prefix for resource names, e.g. \"gradyent-prod-euw1\"."
   type        = string
 }
 
@@ -18,7 +18,7 @@ variable "customer_gateways" {
       tunnel2_inside_cidr : second unique /30.
       tunnel1_psk_secret_arn / tunnel2_psk_secret_arn :
                             Secrets Manager ARNs holding the IPsec pre-shared keys.
-                            If null, AWS generates a PSK (retrievable from the connection) —
+                            If null, AWS generates a PSK (retrievable from the connection) -
                             acceptable for non-prod, but supply secrets for production.
   EOT
   type = map(object({
@@ -33,6 +33,17 @@ variable "customer_gateways" {
   validation {
     condition     = length(var.customer_gateways) >= 2
     error_message = "Provide at least two customer gateways so VPN survives a single on-prem device failure."
+  }
+
+  # Tunnel inside addresses must come from the link-local APIPA range AWS reserves for them.
+  validation {
+    condition = alltrue(flatten([
+      for cgw in values(var.customer_gateways) : [
+        startswith(cgw.tunnel1_inside_cidr, "169.254."),
+        startswith(cgw.tunnel2_inside_cidr, "169.254."),
+      ]
+    ]))
+    error_message = "Tunnel inside CIDRs must be /30s from 169.254.0.0/16."
   }
 }
 
@@ -80,7 +91,7 @@ variable "phase2_integrity_algorithms" {
 }
 
 variable "phase1_dh_group_numbers" {
-  description = "IKE phase-1 DH groups. ECP groups (19-21) only — no legacy MODP <14."
+  description = "IKE phase-1 DH groups. ECP groups (19-21) only - no legacy MODP <14."
   type        = list(number)
   default     = [19, 20, 21]
 }

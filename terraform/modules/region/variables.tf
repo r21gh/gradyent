@@ -1,5 +1,5 @@
 variable "name_prefix" {
-  description = "Org/env/region prefix, e.g. \"acme-prod-euw1\"."
+  description = "Org/env/region prefix, e.g. \"gradyent-prod-euw1\"."
   type        = string
 }
 
@@ -28,12 +28,12 @@ variable "vpc_cidrs" {
 }
 
 variable "region_supernet" {
-  description = "Supernet covering all VPCs in this region (e.g. 10.10.0.0/14) — used for endpoint SG + firewall HOME_NET."
+  description = "Supernet covering all VPCs in this region (e.g. 10.10.0.0/14) - used for endpoint SG + firewall HOME_NET."
   type        = string
 }
 
 variable "onprem_cidr" {
-  description = "On-prem CIDR — part of firewall HOME_NET."
+  description = "On-prem CIDR - part of firewall HOME_NET."
   type        = string
 }
 
@@ -58,7 +58,7 @@ variable "dx_connection_id" {
 variable "customer_gateways" {
   description = <<-EOT
     On-prem VPN endpoints terminating in THIS region (>=2 for device redundancy, or {} to skip
-    VPN in this region). Shape matches modules/vpn — see that module for field docs.
+    VPN in this region). Shape matches modules/vpn - see that module for field docs.
   EOT
   type = map(object({
     ip_address             = string
@@ -72,7 +72,7 @@ variable "customer_gateways" {
 }
 
 variable "alarm_subscriptions" {
-  description = "SNS alarm subscriptions, e.g. { email = \"netops@acme.io\" }."
+  description = "SNS alarm subscriptions, e.g. { email = \"netops@gradyent.com\" }."
   type        = map(string)
   default     = {}
 }

@@ -51,7 +51,7 @@ variable "flow_log_archive_expiration_days" {
 }
 
 variable "alarm_subscriptions" {
-  description = "Map of protocol => endpoint for SNS alarm delivery, e.g. { email = \"netops@acme.io\" }."
+  description = "Map of protocol => endpoint for SNS alarm delivery, e.g. { email = \"netops@gradyent.com\" }."
   type        = map(string)
   default     = {}
 }

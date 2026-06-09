@@ -1,23 +1,23 @@
 ################################################################################
-# global/route53 — health-checked DNS failover for the application endpoint.
+# global/route53 - health-checked DNS failover for the application endpoint.
 #
 # Primary = eu-west-1; on health-check failure, traffic shifts to eu-central-1 (DR).
 # This is the app-traffic failover layer (the network/connectivity failover is BGP, see
-# docs/design.md). Endpoints are placeholders — wire to the real ALB/NLB DNS names.
+# docs/design.md). Endpoints are placeholders - wire to the real ALB/NLB DNS names.
 ################################################################################
 
 terraform {
-  required_version = ">= 1.6.0"
+  required_version = ">= 1.10.0"
   required_providers {
     aws = { source = "hashicorp/aws", version = "~> 5.40" }
   }
 
   backend "s3" {
-    bucket       = "acme-tfstate-prod"
+    bucket       = "gradyent-tfstate-prod"
     key          = "network/global-route53/terraform.tfstate"
     region       = "eu-west-1"
     encrypt      = true
-    kms_key_id   = "alias/acme-tfstate"
+    kms_key_id   = "alias/gradyent-tfstate"
     use_lockfile = true
   }
 }
@@ -40,11 +40,11 @@ variable "hosted_zone_id" {
   type        = string
 }
 variable "app_fqdn" {
-  description = "FQDN clients use, e.g. ml.acme.internal."
+  description = "FQDN clients use, e.g. ml.gradyent.internal."
   type        = string
 }
 variable "primary_endpoint_ip" {
-  description = "Primary (eu-west-1) endpoint IP to health-check. Placeholder — use the real NLB/ALB."
+  description = "Primary (eu-west-1) endpoint IP to health-check. Placeholder - use the real NLB/ALB."
   type        = string
 }
 variable "primary_record_target" {
@@ -65,7 +65,7 @@ resource "aws_route53_health_check" "primary" {
   tags              = { Name = "primary-euw1" }
 }
 
-# PRIMARY failover record — served while healthy.
+# PRIMARY failover record - served while healthy.
 resource "aws_route53_record" "primary" {
   zone_id        = var.hosted_zone_id
   name           = var.app_fqdn
@@ -80,7 +80,7 @@ resource "aws_route53_record" "primary" {
   health_check_id = aws_route53_health_check.primary.id
 }
 
-# SECONDARY failover record — served when the primary health check fails.
+# SECONDARY failover record - served when the primary health check fails.
 resource "aws_route53_record" "secondary" {
   zone_id        = var.hosted_zone_id
   name           = var.app_fqdn

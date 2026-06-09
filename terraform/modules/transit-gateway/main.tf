@@ -1,11 +1,10 @@
-################################################################################
 # Transit Gateway hub.
 #
-#   * ECMP enabled  -> active/active across the VPN tunnels during DX failover.
-#   * Default route-table association/propagation DISABLED -> we wire segmentation
-#     explicitly via named route tables (least surprise, auditable).
-#   * DNS support on so PrivateLink/endpoint resolution works across attachments.
-################################################################################
+# ECMP is on so the VPN tunnels run active/active when Direct Connect fails over. We
+# turn off the default route-table association and propagation on purpose and wire the
+# segmentation ourselves with named route tables, which keeps the routing explicit and
+# easy to audit. DNS support is on so endpoint and PrivateLink names resolve across all
+# the attachments.
 
 locals {
   base_tags = merge(var.tags, { Module = "transit-gateway" })

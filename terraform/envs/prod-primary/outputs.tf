@@ -1,5 +1,5 @@
 output "transit_gateway_id" {
-  description = "Primary TGW ID — feed into global/dx-gateway and the DR peering."
+  description = "Primary TGW ID - feed into global/dx-gateway and the DR peering."
   value       = module.region.transit_gateway_id
 }
 

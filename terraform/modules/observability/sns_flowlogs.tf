@@ -28,6 +28,29 @@ resource "aws_s3_bucket" "flow_logs" {
   count  = length(var.flow_log_vpc_ids) > 0 ? 1 : 0
   bucket = "${var.name_prefix}-vpc-flow-logs-${data.aws_caller_identity.current.account_id}"
   tags   = local.base_tags
+
+  # The flow-log archive is an audit record. Do not let a config change delete it.
+  lifecycle {
+    prevent_destroy = true
+  }
+}
+
+# Disable ACLs (the modern default). The bucket owner owns every object.
+resource "aws_s3_bucket_ownership_controls" "flow_logs" {
+  count  = length(var.flow_log_vpc_ids) > 0 ? 1 : 0
+  bucket = aws_s3_bucket.flow_logs[0].id
+  rule {
+    object_ownership = "BucketOwnerEnforced"
+  }
+}
+
+# Keep prior versions so a bad actor or bug cannot silently erase log history.
+resource "aws_s3_bucket_versioning" "flow_logs" {
+  count  = length(var.flow_log_vpc_ids) > 0 ? 1 : 0
+  bucket = aws_s3_bucket.flow_logs[0].id
+  versioning_configuration {
+    status = "Enabled"
+  }
 }
 
 resource "aws_s3_bucket_public_access_block" "flow_logs" {
@@ -68,6 +91,65 @@ resource "aws_s3_bucket_lifecycle_configuration" "flow_logs" {
       days = var.flow_log_archive_expiration_days
     }
   }
+}
+
+# Bucket policy: let VPC flow-log delivery write here, and refuse any non-TLS request.
+data "aws_iam_policy_document" "flow_logs_bucket" {
+  count = length(var.flow_log_vpc_ids) > 0 ? 1 : 0
+
+  statement {
+    sid       = "AllowFlowLogDeliveryWrite"
+    effect    = "Allow"
+    actions   = ["s3:PutObject"]
+    resources = ["${aws_s3_bucket.flow_logs[0].arn}/AWSLogs/${data.aws_caller_identity.current.account_id}/*"]
+    principals {
+      type        = "Service"
+      identifiers = ["delivery.logs.amazonaws.com"]
+    }
+    condition {
+      test     = "StringEquals"
+      variable = "aws:SourceAccount"
+      values   = [data.aws_caller_identity.current.account_id]
+    }
+  }
+
+  statement {
+    sid       = "AllowFlowLogDeliveryAclCheck"
+    effect    = "Allow"
+    actions   = ["s3:GetBucketAcl", "s3:ListBucket"]
+    resources = [aws_s3_bucket.flow_logs[0].arn]
+    principals {
+      type        = "Service"
+      identifiers = ["delivery.logs.amazonaws.com"]
+    }
+    condition {
+      test     = "StringEquals"
+      variable = "aws:SourceAccount"
+      values   = [data.aws_caller_identity.current.account_id]
+    }
+  }
+
+  statement {
+    sid       = "DenyNonTLS"
+    effect    = "Deny"
+    actions   = ["s3:*"]
+    resources = [aws_s3_bucket.flow_logs[0].arn, "${aws_s3_bucket.flow_logs[0].arn}/*"]
+    principals {
+      type        = "*"
+      identifiers = ["*"]
+    }
+    condition {
+      test     = "Bool"
+      variable = "aws:SecureTransport"
+      values   = ["false"]
+    }
+  }
+}
+
+resource "aws_s3_bucket_policy" "flow_logs" {
+  count  = length(var.flow_log_vpc_ids) > 0 ? 1 : 0
+  bucket = aws_s3_bucket.flow_logs[0].id
+  policy = data.aws_iam_policy_document.flow_logs_bucket[0].json
 }
 
 # ---- CloudWatch log group for live flow-log query ----
@@ -123,7 +205,7 @@ resource "aws_flow_log" "s3" {
   traffic_type             = "ALL"
   log_destination_type     = "s3"
   log_destination          = aws_s3_bucket.flow_logs[0].arn
-  max_aggregation_interval = 600 # 10 min — fewer records, lower cost
+  max_aggregation_interval = 600 # 10 min - fewer records, lower cost
 
   tags = merge(local.base_tags, { Name = "${var.name_prefix}-flowlog-s3" })
 }

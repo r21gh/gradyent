@@ -23,7 +23,7 @@ output "vpn_attachment_ids" {
   value       = { for k, a in data.aws_ec2_transit_gateway_vpn_attachment.this : k => a.id }
 }
 
-# Surfaced for CloudWatch alarms — each tunnel is monitored individually.
+# Surfaced for CloudWatch alarms - each tunnel is monitored individually.
 output "tunnel_count" {
   description = "Total IPsec tunnels (2 per connection)."
   value       = length(aws_vpn_connection.this) * 2

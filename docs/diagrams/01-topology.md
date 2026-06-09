@@ -1,4 +1,4 @@
-# Diagram 1 — Physical / logical topology
+# Diagram 1 - Physical / logical topology
 
 Hybrid hub-and-spoke. On-prem reaches AWS over **Direct Connect (primary)** and **dual
 Site-to-Site VPN (failover)**; a global **Direct Connect Gateway** fans out to a
@@ -26,7 +26,7 @@ flowchart TB
                 NFW1["AWS Network Firewall"]
             end
             subgraph P_WORK["Workload VPC 10.10/16"]
-                EKS1["EKS — private subnets<br/>3 AZ · default-deny NetPol"]
+                EKS1["EKS - private subnets<br/>3 AZ · default-deny NetPol"]
             end
             subgraph P_SHARED["Shared-svc VPC 10.12/16"]
                 EP1["VPC Endpoints<br/>(S3/ECR/KMS/STS/CW/SSM)"]
@@ -43,7 +43,7 @@ flowchart TB
                 NFW2["AWS Network Firewall"]
             end
             subgraph D_WORK["Workload VPC 10.20/16"]
-                EKS2["EKS — reduced scale"]
+                EKS2["EKS - reduced scale"]
             end
             subgraph D_SHARED["Shared-svc VPC 10.22/16"]
                 EP2["VPC Endpoints"]
@@ -59,8 +59,8 @@ flowchart TB
     end
 
     CGWA == "Direct Connect (PRIMARY)<br/>dedicated, MACsec, BGP" ==> DXGW
-    CGWA -- "VPN conn A — 2 tunnels (IPsec)" --> TGW1
-    CGWB -- "VPN conn B — 2 tunnels (IPsec)" --> TGW1
+    CGWA -- "VPN conn A - 2 tunnels (IPsec)" --> TGW1
+    CGWB -- "VPN conn B - 2 tunnels (IPsec)" --> TGW1
 
     classDef primary fill:#dceefb,stroke:#2b6cb0,stroke-width:2px;
     classDef dr fill:#fde8e8,stroke:#c53030,stroke-width:2px;
@@ -74,7 +74,7 @@ flowchart TB
 
 - DX is the **primary** bearer; the two VPN connections terminate on **two different on-prem
   routers** (`CGWA`, `CGWB`) for device-level redundancy, not just tunnel redundancy.
-- The **TGW is the routing hub** — spokes never peer directly, so segmentation and inspection
+- The **TGW is the routing hub** - spokes never peer directly, so segmentation and inspection
   are enforced centrally.
 - Cross-region **TGW peering** carries replication/management traffic and becomes the data
   path during regional DR.

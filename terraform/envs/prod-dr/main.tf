@@ -1,15 +1,15 @@
 ################################################################################
-# prod-dr (eu-central-1) — WARM STANDBY region.
+# prod-dr (eu-central-1) - WARM STANDBY region.
 # Full network fabric is always on (so DR is a promotion, not a build). On-prem reaches
 # this region over the SAME Direct Connect (DX Gateway associates to both TGWs) plus the
 # optional regional VPN backup. EKS runs at minimum scale until a DR event.
 #
 # DX ConnectionState is alarmed in the primary stack (the connection lives there), so
-# dx_connection_id is null here — DR composite alarms cover the VPN paths.
+# dx_connection_id is null here - DR composite alarms cover the VPN paths.
 ################################################################################
 
 locals {
-  name_prefix = "acme-prod-euc1"
+  name_prefix = "gradyent-prod-euc1"
 }
 
 module "region" {
@@ -38,7 +38,7 @@ module "region" {
   tags = { Stack = "prod-dr" }
 }
 
-# Warm-standby EKS — same module, scaled to minimum nodes (node sizing is a TODO in the skeleton).
+# Warm-standby EKS - same module, scaled to minimum nodes (node sizing is a TODO in the skeleton).
 module "eks" {
   source              = "../../modules/eks"
   name_prefix         = local.name_prefix
