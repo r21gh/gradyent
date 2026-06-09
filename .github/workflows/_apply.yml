@@ -19,7 +19,7 @@ permissions:
   id-token: write
 
 env:
-  TERRAFORM_VERSION: "1.10.5"
+  TERRAFORM_VERSION: "1.15.5"
 
 jobs:
   apply:
@@ -27,14 +27,14 @@ jobs:
     runs-on: ubuntu-latest
     environment: prod # protected: requires the configured reviewers to approve
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
-      - uses: hashicorp/setup-terraform@v3
+      - uses: hashicorp/setup-terraform@v4
         with:
           terraform_version: ${{ env.TERRAFORM_VERSION }}
 
       - name: Configure AWS credentials (OIDC)
-        uses: aws-actions/configure-aws-credentials@v4
+        uses: aws-actions/configure-aws-credentials@v6
         with:
           role-to-assume: ${{ secrets.AWS_APPLY_ROLE_ARN }}
           aws-region: ${{ inputs.region }}

@@ -16,7 +16,7 @@ variable "secrets_kms_key_arn" {
 variable "kubernetes_version" {
   description = "EKS control-plane version. Track the latest version EKS supports; confirm it is GA before applying."
   type        = string
-  default     = "1.35"
+  default     = "1.36"
 }
 
 variable "tags" {

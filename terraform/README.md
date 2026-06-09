@@ -57,7 +57,7 @@ terraform apply -var-file=terraform.tfvars
 
 ## Conventions
 
-- Provider `~> 5.40`, Terraform `>= 1.6`. Backends use S3 + native lockfile + SSE-KMS.
+- Provider `~> 6.0`, Terraform `>= 1.10`. Backends use S3 + native lockfile + SSE-KMS.
 - Naming: `{org}-{env}-{region-short}-{component}` via each stack's `name_prefix` local.
 - No secrets in code: IPsec PSKs and BGP auth keys come from Secrets Manager by ARN.
 - Cross-stack wiring uses `terraform_remote_state`, not copy/pasted IDs.
