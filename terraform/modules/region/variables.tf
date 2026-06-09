@@ -55,6 +55,12 @@ variable "dx_connection_id" {
   default     = null
 }
 
+variable "manage_account_baseline" {
+  description = "Set true in the primary region only, to own the account-global security controls (CloudTrail, S3 account public access block, IAM password policy)."
+  type        = bool
+  default     = false
+}
+
 variable "customer_gateways" {
   description = <<-EOT
     On-prem VPN endpoints terminating in THIS region (>=2 for device redundancy, or {} to skip

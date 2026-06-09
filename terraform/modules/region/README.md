@@ -24,6 +24,7 @@ Composition module that assembles the whole per-region fabric (VPCs, KMS, TGW, e
 | <a name="module_firewall"></a> [firewall](#module\_firewall) | ../firewall | n/a |
 | <a name="module_kms"></a> [kms](#module\_kms) | ../kms | n/a |
 | <a name="module_observability"></a> [observability](#module\_observability) | ../observability | n/a |
+| <a name="module_security"></a> [security](#module\_security) | ../security | n/a |
 | <a name="module_tgw"></a> [tgw](#module\_tgw) | ../transit-gateway | n/a |
 | <a name="module_vpcs"></a> [vpcs](#module\_vpcs) | ../networking | n/a |
 | <a name="module_vpn"></a> [vpn](#module\_vpn) | ../vpn | n/a |
@@ -51,6 +52,7 @@ Composition module that assembles the whole per-region fabric (VPCs, KMS, TGW, e
 | <a name="input_dx_connection_id"></a> [dx\_connection\_id](#input\_dx\_connection\_id) | DX connection ID to alarm on in this region (null in DR if DX terminates only in primary). | `string` | `null` | no |
 | <a name="input_key_administrator_arns"></a> [key\_administrator\_arns](#input\_key\_administrator\_arns) | IAM principals that administer KMS keys. | `list(string)` | `[]` | no |
 | <a name="input_key_user_arns"></a> [key\_user\_arns](#input\_key\_user\_arns) | IAM principals that use KMS keys. | `list(string)` | `[]` | no |
+| <a name="input_manage_account_baseline"></a> [manage\_account\_baseline](#input\_manage\_account\_baseline) | Set true in the primary region only, to own the account-global security controls (CloudTrail, S3 account public access block, IAM password policy). | `bool` | `false` | no |
 | <a name="input_tags"></a> [tags](#input\_tags) | Base tags. | `map(string)` | `{}` | no |
 
 ## Outputs

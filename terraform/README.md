@@ -10,6 +10,7 @@ modules/
   firewall/         AWS Network Firewall (egress allow-list) + logging
   kms/              customer-managed CMKs (admin/user separation, rotation)
   observability/    flow logs + VPN/DX/TGW alarms + composite + dashboard + SNS
+  security/         GuardDuty + Security Hub + Config + CloudTrail + account baseline
   eks/              SKELETON - network-relevant config + NetworkPolicy/SGP manifests
   region/           composition: assembles the full per-region fabric
 envs/

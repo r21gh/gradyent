@@ -39,6 +39,7 @@ flowchart TB
       end
       PKMS["KMS CMKs, one per data domain<br/>module: kms"]
       POBS["Flow logs + alarms + dashboard + SNS<br/>module: observability"]
+      PSEC["GuardDuty + Security Hub + Config + CloudTrail<br/>EBS default encryption + account baseline<br/>module: security"]
     end
 
     subgraph DRR["eu-central-1 DR warm standby | envs/prod-dr -> module: region"]
@@ -75,7 +76,7 @@ flowchart TB
   POBS -. "metric stream + log subscription" .-> LGTM["LGTM stack: Loki / Grafana / Tempo / Mimir<br/>roadmap, not implemented"]
 
   class ONPREM,ML,RA,RB onprem;
-  class PRIM,PTGW,PWRK,PSHD,PEKS,PGE,PEP,PKMS,POBS primary;
+  class PRIM,PTGW,PWRK,PSHD,PEKS,PGE,PEP,PKMS,POBS,PSEC primary;
   class DRR,DTGW,DSTACK dr;
   class PINS,PNFW sec;
   class DXGW,R53 glob;

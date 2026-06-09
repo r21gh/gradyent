@@ -132,10 +132,15 @@ Customer-managed KMS keys (not AWS-managed) so key policy, rotation, and audit a
 
 ### 4.4 Detective & compliance controls
 
-- **VPC Flow Logs** on every ENI → CloudWatch + S3.
-- **GuardDuty** (threat detection), **Security Hub** (CIS/AWS FSBP benchmarks),
-  **AWS Config** (drift/compliance rules) - wired in the `observability`/security skeleton.
-- **CloudTrail** (assumed org-level) for API audit.
+- **VPC Flow Logs** on every ENI → CloudWatch + S3 (module `observability`).
+- **GuardDuty** (threat detection), **Security Hub** (AWS FSBP + CIS benchmarks),
+  **AWS Config** (recorder + managed rules) — all implemented as code in module `security`,
+  in both regions.
+- **CloudTrail** multi-region trail with log-file validation, KMS-encrypted to its own bucket
+  (module `security`, owned by the primary region).
+- **Account baseline** (module `security`, primary region): S3 account-level public access
+  block, IAM password policy, and EBS encryption-by-default with a customer-managed key.
+- A dedicated **audit KMS key** keeps audit-log readers separate from data-key users.
 - IMDSv2 enforced, no public IPs on workload ENIs, SGs deny-by-default.
 
 A STRIDE threat model with mitigations is in `docs/threat-model.md`.
@@ -219,6 +224,7 @@ Headline levers (full breakdown in `docs/cost-estimate.md`):
 | Network Firewall, policy, logging | `modules/firewall` | ✅ production |
 | KMS CMKs + policies | `modules/kms` | ✅ production |
 | Flow logs, alarms, dashboard, SNS | `modules/observability` | ✅ production |
+| GuardDuty, Security Hub, Config, CloudTrail, account baseline | `modules/security` | ✅ production |
 | EKS + NetworkPolicy/SGP | `modules/eks` | 🟡 network-focused skeleton |
 | Composition | `envs/prod-primary`, `envs/prod-dr` | ✅ wires modules per region |
-| Global | `global/dx-gateway`, `global/route53` | ✅ region-independent |
+| Global | `global/dx-gateway`, `global/route53`, `global/tgw-peering` | ✅ region-independent |

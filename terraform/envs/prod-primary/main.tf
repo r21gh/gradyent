@@ -17,6 +17,9 @@ module "region" {
   dx_connection_id  = var.dx_connection_id
   customer_gateways = var.customer_gateways
 
+  # Primary region owns the account-global security controls.
+  manage_account_baseline = true
+
   key_administrator_arns = var.key_administrator_arns
   key_user_arns          = var.key_user_arns
   alarm_subscriptions    = var.alarm_subscriptions
