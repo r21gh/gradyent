@@ -1,0 +1,10 @@
+# Default owners for everything in the repo.
+*                       @gradyent/platform-network
+
+# Networking and VPN code: require the network team's review.
+/terraform/modules/vpn/         @gradyent/platform-network
+/terraform/modules/dx/          @gradyent/platform-network
+/terraform/modules/transit-gateway/ @gradyent/platform-network
+
+# CI/CD and security tooling.
+/.github/               @gradyent/platform-network @gradyent/security

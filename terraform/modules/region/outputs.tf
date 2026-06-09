@@ -15,16 +15,12 @@ output "tgw_route_table_ids" {
 
 output "vpc_ids" {
   description = "Map of spoke VPC IDs."
-  value = {
-    workload   = module.vpc_workload.vpc_id
-    inspection = module.vpc_inspection.vpc_id
-    shared     = module.vpc_shared.vpc_id
-  }
+  value       = { for name, vpc in module.vpcs : name => vpc.vpc_id }
 }
 
 output "workload_private_subnet_ids" {
   description = "Workload-tier private subnets (for EKS)."
-  value       = module.vpc_workload.subnet_ids_by_tier["workload"]
+  value       = module.vpcs["workload"].subnet_ids_by_tier["workload"]
 }
 
 output "kms_key_arns" {

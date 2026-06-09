@@ -25,9 +25,7 @@ Composition module that assembles the whole per-region fabric (VPCs, KMS, TGW, e
 | <a name="module_kms"></a> [kms](#module\_kms) | ../kms | n/a |
 | <a name="module_observability"></a> [observability](#module\_observability) | ../observability | n/a |
 | <a name="module_tgw"></a> [tgw](#module\_tgw) | ../transit-gateway | n/a |
-| <a name="module_vpc_inspection"></a> [vpc\_inspection](#module\_vpc\_inspection) | ../networking | n/a |
-| <a name="module_vpc_shared"></a> [vpc\_shared](#module\_vpc\_shared) | ../networking | n/a |
-| <a name="module_vpc_workload"></a> [vpc\_workload](#module\_vpc\_workload) | ../networking | n/a |
+| <a name="module_vpcs"></a> [vpcs](#module\_vpcs) | ../networking | n/a |
 | <a name="module_vpn"></a> [vpn](#module\_vpn) | ../vpn | n/a |
 
 ## Resources

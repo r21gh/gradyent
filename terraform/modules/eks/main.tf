@@ -1,42 +1,8 @@
-################################################################################
-# EKS - SKELETON. Only network-relevant configuration is implemented; cluster/node
-# detail is left as TODO (see README.md). The purpose here is to anchor the k8s
-# segmentation design, not to ship a complete platform.
-################################################################################
+# EKS skeleton. Only the network-relevant settings are implemented; the cluster, nodes,
+# and add-ons are left as TODOs (see README.md). The point of this module is to anchor the
+# Kubernetes segmentation design, not to ship a complete platform.
 
-terraform {
-  required_version = ">= 1.10.0"
-  required_providers {
-    aws = {
-      source  = "hashicorp/aws"
-      version = "~> 5.40"
-    }
-  }
-}
-
-variable "name_prefix" {
-  type        = string
-  description = "Org/env/region prefix."
-}
-variable "private_subnet_ids" {
-  type        = list(string)
-  description = "Private subnets (workload tier) for the cluster ENIs and nodes."
-}
-variable "secrets_kms_key_arn" {
-  type        = string
-  description = "KMS CMK ARN for EKS secrets envelope encryption."
-}
-variable "kubernetes_version" {
-  description = "EKS control-plane version. Track the latest version EKS supports; confirm it is GA before applying."
-  type        = string
-  default     = "1.35"
-}
-variable "tags" {
-  type    = map(string)
-  default = {}
-}
-
-# Cluster IAM role (minimal; addon/IRSA roles are TODO).
+# Cluster IAM role (minimal; add-on and IRSA roles are TODO).
 data "aws_iam_policy_document" "cluster_assume" {
   statement {
     actions = ["sts:AssumeRole"]
@@ -66,7 +32,7 @@ resource "aws_eks_cluster" "this" {
   vpc_config {
     subnet_ids              = var.private_subnet_ids
     endpoint_private_access = true
-    endpoint_public_access  = false # control plane reachable only privately / over hybrid link
+    endpoint_public_access  = false # control plane reachable only privately / over the hybrid link
   }
 
   # Envelope-encrypt Kubernetes secrets with a customer-managed CMK.
@@ -79,12 +45,5 @@ resource "aws_eks_cluster" "this" {
 
   tags = var.tags
 
-  # TODO: enable control-plane logging, configure access entries, addons, node groups.
-}
-
-output "cluster_name" {
-  value = aws_eks_cluster.this.name
-}
-output "cluster_endpoint" {
-  value = aws_eks_cluster.this.endpoint
+  # TODO: enable control-plane logging, configure access entries, add-ons, node groups.
 }

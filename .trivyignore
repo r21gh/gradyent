@@ -1,0 +1,3 @@
+# Trivy IaC findings we have reviewed and accept. Add one rule ID per line with a reason.
+# Example:
+#   AVD-AWS-0017  # CloudWatch log group without retention - intentional for <reason>

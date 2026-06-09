@@ -1,0 +1,45 @@
+name: Docs
+
+# Keep each module's README terraform-docs section current.
+# On PRs: fail if the generated docs are out of date.
+# On push to main: regenerate and commit any drift.
+on:
+  pull_request:
+    paths: ["terraform/modules/**"]
+  push:
+    branches: [main]
+    paths: ["terraform/modules/**"]
+
+permissions:
+  contents: write
+
+jobs:
+  terraform-docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref }}
+
+      - name: Render docs (fail on diff for PRs)
+        if: github.event_name == 'pull_request'
+        uses: terraform-docs/gh-actions@v1.3.0
+        with:
+          working-dir: terraform/modules
+          config-file: ${{ github.workspace }}/.terraform-docs.yml
+          output-file: README.md
+          output-method: inject
+          recursive: true
+          fail-on-diff: true
+
+      - name: Render and commit docs (main)
+        if: github.event_name == 'push'
+        uses: terraform-docs/gh-actions@v1.3.0
+        with:
+          working-dir: terraform/modules
+          config-file: ${{ github.workspace }}/.terraform-docs.yml
+          output-file: README.md
+          output-method: inject
+          recursive: true
+          git-push: true
+          git-commit-message: "docs: update terraform-docs"

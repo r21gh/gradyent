@@ -1,0 +1,56 @@
+name: Deploy
+
+# Apply on push to main (or on demand). The order matches the dependency graph in
+# terraform/README.md: both regions first, then the global stacks that read their state.
+on:
+  push:
+    branches: [main]
+    paths: ["terraform/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: deploy-prod # never run two prod applies at once
+  cancel-in-progress: false
+
+jobs:
+  primary:
+    uses: ./.github/workflows/_apply.yml
+    with:
+      stack: envs/prod-primary
+      region: eu-west-1
+    secrets: inherit
+
+  dr:
+    uses: ./.github/workflows/_apply.yml
+    with:
+      stack: envs/prod-dr
+      region: eu-central-1
+    secrets: inherit
+
+  dx-gateway:
+    needs: [primary, dr]
+    uses: ./.github/workflows/_apply.yml
+    with:
+      stack: global/dx-gateway
+      region: eu-west-1
+    secrets: inherit
+
+  tgw-peering:
+    needs: [primary, dr]
+    uses: ./.github/workflows/_apply.yml
+    with:
+      stack: global/tgw-peering
+      region: eu-west-1
+    secrets: inherit
+
+  route53:
+    needs: [primary, dr]
+    uses: ./.github/workflows/_apply.yml
+    with:
+      stack: global/route53
+      region: eu-west-1
+    secrets: inherit

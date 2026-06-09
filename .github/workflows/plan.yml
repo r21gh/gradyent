@@ -1,0 +1,84 @@
+name: Plan
+
+# On PRs, run terraform plan for each root stack and post the result on the PR.
+# Auth is OIDC (no static keys): the job assumes an AWS role scoped to read + plan.
+on:
+  pull_request:
+    paths: ["terraform/**"]
+
+permissions:
+  contents: read
+  id-token: write       # required for AWS OIDC
+  pull-requests: write  # required to comment the plan
+
+concurrency:
+  group: plan-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  TERRAFORM_VERSION: "1.10.5"
+
+jobs:
+  plan:
+    name: plan (${{ matrix.stack }})
+    runs-on: ubuntu-latest
+    environment: prod
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - stack: envs/prod-primary
+            region: eu-west-1
+          - stack: envs/prod-dr
+            region: eu-central-1
+          - stack: global/dx-gateway
+            region: eu-west-1
+          - stack: global/tgw-peering
+            region: eu-west-1
+          - stack: global/route53
+            region: eu-west-1
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: ${{ env.TERRAFORM_VERSION }}
+
+      - name: Configure AWS credentials (OIDC)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_PLAN_ROLE_ARN }}
+          aws-region: ${{ matrix.region }}
+
+      # Per-stack variables come from an encrypted GitHub secret, never the repo.
+      - name: Write tfvars from secret
+        env:
+          TFVARS_B64: ${{ secrets.CI_TFVARS }}
+        run: |
+          if [ -n "$TFVARS_B64" ]; then
+            echo "$TFVARS_B64" | base64 -d > "terraform/${{ matrix.stack }}/ci.auto.tfvars"
+          fi
+
+      - name: Init
+        run: terraform -chdir="terraform/${{ matrix.stack }}" init -input=false
+
+      - name: Plan
+        id: plan
+        run: |
+          terraform -chdir="terraform/${{ matrix.stack }}" plan -input=false -no-color -out=tfplan | tee plan.txt
+          echo '```' > body.md
+          tail -c 60000 plan.txt >> body.md
+          echo '```' >> body.md
+
+      - name: Comment plan on PR
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const body = `### Plan: \`${{ matrix.stack }}\`\n` + fs.readFileSync('body.md', 'utf8');
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              body,
+            });

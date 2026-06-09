@@ -1,0 +1,54 @@
+name: Reusable apply
+
+# Reusable workflow: init + apply one root stack. Called by deploy.yml so the apply logic
+# lives in one place and each stack is just a small caller with the right dependencies.
+on:
+  workflow_call:
+    inputs:
+      stack:
+        description: "Path under terraform/ to apply (e.g. envs/prod-primary)."
+        required: true
+        type: string
+      region:
+        description: "AWS region for credentials."
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  id-token: write
+
+env:
+  TERRAFORM_VERSION: "1.10.5"
+
+jobs:
+  apply:
+    name: apply ${{ inputs.stack }}
+    runs-on: ubuntu-latest
+    environment: prod # protected: requires the configured reviewers to approve
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: ${{ env.TERRAFORM_VERSION }}
+
+      - name: Configure AWS credentials (OIDC)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_APPLY_ROLE_ARN }}
+          aws-region: ${{ inputs.region }}
+
+      - name: Write tfvars from secret
+        env:
+          TFVARS_B64: ${{ secrets.CI_TFVARS }}
+        run: |
+          if [ -n "$TFVARS_B64" ]; then
+            echo "$TFVARS_B64" | base64 -d > "terraform/${{ inputs.stack }}/ci.auto.tfvars"
+          fi
+
+      - name: Init
+        run: terraform -chdir="terraform/${{ inputs.stack }}" init -input=false
+
+      - name: Apply
+        run: terraform -chdir="terraform/${{ inputs.stack }}" apply -input=false -auto-approve

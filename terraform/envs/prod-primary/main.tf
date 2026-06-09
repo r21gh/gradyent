@@ -1,12 +1,6 @@
-################################################################################
-# prod-primary (eu-west-1) - ACTIVE region.
-# Full fabric + on-prem VPN failover terminating here. DX Gateway is global
-# (terraform/global/dx-gateway) and associates to this region's TGW.
-################################################################################
-
-locals {
-  name_prefix = "gradyent-prod-euw1"
-}
+# prod-primary (eu-west-1), the active region. It runs the full fabric plus the on-prem
+# VPN failover. The Direct Connect Gateway is global (terraform/global/dx-gateway) and
+# associates to this region's Transit Gateway.
 
 module "region" {
   source = "../../modules/region"
@@ -14,15 +8,11 @@ module "region" {
   name_prefix = local.name_prefix
   region      = var.region
   azs         = var.azs
-  tgw_asn     = 64513
+  tgw_asn     = local.tgw_asn
 
-  vpc_cidrs = {
-    workload   = "10.10.0.0/16"
-    inspection = "10.11.0.0/16"
-    shared     = "10.12.0.0/16"
-  }
-  region_supernet = "10.10.0.0/14"
-  onprem_cidr     = "10.0.0.0/16"
+  vpc_cidrs       = local.vpc_cidrs
+  region_supernet = local.region_supernet
+  onprem_cidr     = local.onprem_cidr
 
   dx_connection_id  = var.dx_connection_id
   customer_gateways = var.customer_gateways
@@ -31,14 +21,14 @@ module "region" {
   key_user_arns          = var.key_user_arns
   alarm_subscriptions    = var.alarm_subscriptions
 
-  tags = { Stack = "prod-primary" }
+  tags = local.common_tags
 }
 
-# EKS workload cluster (skeleton) - wired to workload-tier subnets + secrets CMK.
+# EKS workload cluster (skeleton), wired to the workload subnets and the secrets CMK.
 module "eks" {
   source              = "../../modules/eks"
   name_prefix         = local.name_prefix
   private_subnet_ids  = module.region.workload_private_subnet_ids
   secrets_kms_key_arn = module.region.kms_key_arns["eks-secrets"]
-  tags                = { Stack = "prod-primary" }
+  tags                = local.common_tags
 }

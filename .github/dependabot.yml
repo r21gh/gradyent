@@ -1,0 +1,20 @@
+version: 2
+updates:
+  # Keep GitHub Actions pinned versions fresh.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: "ci"
+
+  # Watch the AWS provider constraint in each Terraform stack.
+  - package-ecosystem: terraform
+    directories:
+      - /terraform/modules/*
+      - /terraform/envs/*
+      - /terraform/global/*
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: "deps"

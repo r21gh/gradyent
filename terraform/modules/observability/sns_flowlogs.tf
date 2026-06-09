@@ -83,6 +83,9 @@ resource "aws_s3_bucket_lifecycle_configuration" "flow_logs" {
     id     = "archive-then-expire"
     status = "Enabled"
 
+    # Empty filter: the rule applies to every object in the bucket.
+    filter {}
+
     transition {
       days          = 30
       storage_class = "GLACIER"
