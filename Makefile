@@ -1,16 +1,25 @@
-# Convenience targets. Per-stack ops still use terraform directly (see terraform/README.md).
+# Convenience targets. Per-stack ops still use the binary directly (see terraform/README.md).
 .PHONY: fmt validate-modules lint help
 
+# Use whichever binary is installed: prefer terraform, fall back to tofu (OpenTofu).
+# Override explicitly with:  make fmt TF=tofu
+TF ?= $(shell command -v terraform 2>/dev/null || command -v tofu 2>/dev/null)
+
+ifeq ($(TF),)
+$(error Neither 'terraform' nor 'tofu' found on PATH. Install one, or pass TF=/path/to/binary)
+endif
+
 help:
-	@echo "make fmt              - terraform fmt -recursive"
-	@echo "make validate-modules - terraform validate each leaf module (no backend/init of envs)"
+	@echo "Using: $(TF)"
+	@echo "make fmt              - $(notdir $(TF)) fmt -recursive"
+	@echo "make validate-modules - validate each leaf module (no backend/init of envs)"
 
 fmt:
-	terraform fmt -recursive terraform/
+	$(TF) fmt -recursive terraform/
 
 # Validate modules in isolation (envs need remote state/credentials to init).
 validate-modules:
 	@for d in terraform/modules/*/; do \
 		echo "== validate $$d =="; \
-		terraform -chdir=$$d init -backend=false >/dev/null && terraform -chdir=$$d validate || exit 1; \
+		$(TF) -chdir=$$d init -backend=false >/dev/null && $(TF) -chdir=$$d validate || exit 1; \
 	done
