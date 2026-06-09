@@ -45,7 +45,8 @@ On-prem DC ──┬── AWS Direct Connect (PRIMARY, BGP)  ──────
 | `docs/assumptions.md` | Assumptions log (IP plan, ASNs, regions, RPO/RTO) |
 | `docs/observability-roadmap.md` | CloudWatch baseline → LGTM migration plan |
 | `docs/runbooks/` | Operational runbooks (VPN/DX failover, regional DR) |
-| `docs/diagrams/` | Mermaid diagrams (topology, traffic, failover, segmentation, DR) |
+| `docs/diagrams/00-architecture.md` | **Single combined architecture diagram** (whole system, mapped to modules) |
+| `docs/diagrams/` | Per-concern Mermaid diagrams (topology, traffic, failover, segmentation, DR) |
 | `terraform/modules/` | Reusable modules - networking/VPN are production-grade |
 | `terraform/envs/` | Per-region environment composition (`prod-primary`, `prod-dr`) |
 | `terraform/global/` | Region-independent resources (DX Gateway, Route 53) |
