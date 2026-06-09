@@ -1,0 +1,16 @@
+# SecurityGroupPolicy (AWS VPC CNI) — bind pods to an AWS security group so segmentation is
+# enforced at the ENI/SG layer in addition to NetworkPolicy. Only the data-access tier gets the
+# security group permitted (by SG rules, managed in Terraform) to reach the data-store VPC
+# endpoints; no other tier's pods can even open the connection.
+apiVersion: vpcresources.k8s.aws/v1beta1
+kind: SecurityGroupPolicy
+metadata:
+  name: data-access-sgp
+  namespace: data-access
+spec:
+  podSelector:
+    matchLabels:
+      app: data-access
+  securityGroups:
+    groupIds:
+      - sg-REPLACE_WITH_data_access_pod_sg # output of the workload-VPC SG, wired by GitOps/Terraform

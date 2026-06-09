@@ -1,0 +1,28 @@
+# Copy to terraform.tfvars and fill with real values (never commit real secrets/IDs).
+
+deploy_role_arn  = "arn:aws:iam::111122223333:role/terraform-network-deploy"
+dx_connection_id = "dxcon-EXAMPLE0"
+
+# Two on-prem devices => 4 tunnels. APIPA /30s must be unique across ALL tunnels & both regions.
+customer_gateways = {
+  router-a = {
+    ip_address             = "203.0.113.10"
+    bgp_asn                = 65000
+    tunnel1_inside_cidr    = "169.254.10.0/30"
+    tunnel2_inside_cidr    = "169.254.10.4/30"
+    tunnel1_psk_secret_arn = "arn:aws:secretsmanager:eu-west-1:111122223333:secret:vpn/euw1/router-a/t1"
+    tunnel2_psk_secret_arn = "arn:aws:secretsmanager:eu-west-1:111122223333:secret:vpn/euw1/router-a/t2"
+  }
+  router-b = {
+    ip_address             = "203.0.113.11"
+    bgp_asn                = 65000
+    tunnel1_inside_cidr    = "169.254.10.8/30"
+    tunnel2_inside_cidr    = "169.254.10.12/30"
+    tunnel1_psk_secret_arn = "arn:aws:secretsmanager:eu-west-1:111122223333:secret:vpn/euw1/router-b/t1"
+    tunnel2_psk_secret_arn = "arn:aws:secretsmanager:eu-west-1:111122223333:secret:vpn/euw1/router-b/t2"
+  }
+}
+
+key_administrator_arns = ["arn:aws:iam::111122223333:role/kms-admin"]
+key_user_arns          = ["arn:aws:iam::111122223333:role/ml-pipeline"]
+alarm_subscriptions    = { email = "netops@acme.io" }

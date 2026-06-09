@@ -1,0 +1,48 @@
+# Explicit, minimal east-west flow: ingestion pods may reach training pods on :8080 only.
+# This is the ONLY path opened between these tiers (everything else stays default-denied).
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-ingestion-to-training
+  namespace: training
+spec:
+  podSelector:
+    matchLabels:
+      app: training
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: ingestion
+          podSelector:
+            matchLabels:
+              app: ingestion
+      ports:
+        - protocol: TCP
+          port: 8080
+---
+# Egress counterpart on the ingestion side.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-egress-to-training
+  namespace: ingestion
+spec:
+  podSelector:
+    matchLabels:
+      app: ingestion
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: training
+          podSelector:
+            matchLabels:
+              app: training
+      ports:
+        - protocol: TCP
+          port: 8080
