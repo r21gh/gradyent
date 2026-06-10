@@ -1,3 +1,26 @@
-# Trivy IaC findings we have reviewed and accept. Add one rule ID per line with a reason.
-# Example:
-#   AVD-AWS-0017  # CloudWatch log group without retention - intentional for <reason>
+# Trivy IaC findings we have reviewed and accept, each with the reason. Revisit at each
+# quarterly security review. Genuine findings are fixed in code, not listed here.
+
+# --- AWS-0102 (CRITICAL) / AWS-0105 (MEDIUM): Network ACL rules allow all ports / SSH-RDP ---
+# Intentional. The per-tier NACLs in modules/networking are a COARSE, stateless guardrail.
+# Least privilege is enforced by stateful security groups (incl. security-groups-for-pods) and,
+# for egress, by AWS Network Firewall's domain allow-list. The workload VPC has no Internet
+# Gateway or NAT, so there is no inbound internet path to SSH/RDP regardless. Trivy also cannot
+# resolve the VPC-CIDR variable, so it assumes the worst-case source (0.0.0.0/0) for the
+# intra-VPC rule. Tightening NACLs to specific ports would break legitimate intra-VPC and
+# endpoint traffic without adding real security over the SG + firewall layers.
+AVD-AWS-0102
+AVD-AWS-0105
+
+# --- AWS-0178 (MEDIUM): VPC Flow Logs should be enabled ---
+# False positive caused by module boundaries. Flow logs ARE enabled for ALL traffic (which
+# includes rejects) in modules/observability (aws_flow_log.s3 / .cw), separately from the VPCs
+# defined in modules/networking. Trivy evaluates each module in isolation and does not link them.
+AVD-AWS-0178
+
+# --- AWS-0089 (LOW): S3 bucket server access logging ---
+# Accepted for the dedicated log buckets (flow logs, Config, CloudTrail). They are already
+# locked down (public access block, BucketOwnerEnforced, TLS-only policy, SSE-KMS, versioning),
+# and enabling S3 access logging on a log bucket needs a separate target bucket and risks
+# logging recursion. The high-value audit trail is CloudTrail, which is enabled.
+AVD-AWS-0089

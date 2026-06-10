@@ -31,6 +31,26 @@ data "aws_iam_policy_document" "audit_key" {
       values   = [local.account_id]
     }
   }
+
+  # CloudWatch Logs (the CloudTrail log group) needs to use the key, scoped by log-group ARN.
+  statement {
+    sid    = "AllowCloudWatchLogs"
+    effect = "Allow"
+    actions = [
+      "kms:Encrypt", "kms:Decrypt", "kms:ReEncrypt*",
+      "kms:GenerateDataKey*", "kms:DescribeKey",
+    ]
+    resources = ["*"]
+    principals {
+      type        = "Service"
+      identifiers = ["logs.${var.region}.amazonaws.com"]
+    }
+    condition {
+      test     = "ArnLike"
+      variable = "kms:EncryptionContext:aws:logs:arn"
+      values   = ["arn:${local.partition}:logs:${var.region}:${local.account_id}:log-group:*"]
+    }
+  }
 }
 
 resource "aws_kms_key" "audit" {

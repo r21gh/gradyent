@@ -134,6 +134,49 @@ resource "aws_s3_bucket_policy" "trail" {
   policy = data.aws_iam_policy_document.trail_bucket[0].json
 }
 
+# Also stream the trail to CloudWatch Logs so events are queryable and can drive alarms in
+# near real time, not just archived to S3.
+resource "aws_cloudwatch_log_group" "trail" {
+  count             = var.manage_account_baseline ? 1 : 0
+  name              = "/aws/cloudtrail/${local.trail_name}"
+  retention_in_days = 365
+  kms_key_id        = aws_kms_key.audit.arn
+  tags              = local.tags
+}
+
+data "aws_iam_policy_document" "trail_cwl_assume" {
+  count = var.manage_account_baseline ? 1 : 0
+  statement {
+    actions = ["sts:AssumeRole"]
+    principals {
+      type        = "Service"
+      identifiers = ["cloudtrail.amazonaws.com"]
+    }
+  }
+}
+
+resource "aws_iam_role" "trail_cwl" {
+  count              = var.manage_account_baseline ? 1 : 0
+  name               = "${var.name_prefix}-cloudtrail-cwl"
+  assume_role_policy = data.aws_iam_policy_document.trail_cwl_assume[0].json
+  tags               = local.tags
+}
+
+data "aws_iam_policy_document" "trail_cwl" {
+  count = var.manage_account_baseline ? 1 : 0
+  statement {
+    actions   = ["logs:CreateLogStream", "logs:PutLogEvents"]
+    resources = ["${aws_cloudwatch_log_group.trail[0].arn}:*"]
+  }
+}
+
+resource "aws_iam_role_policy" "trail_cwl" {
+  count  = var.manage_account_baseline ? 1 : 0
+  name   = "cloudtrail-to-cwl"
+  role   = aws_iam_role.trail_cwl[0].id
+  policy = data.aws_iam_policy_document.trail_cwl[0].json
+}
+
 resource "aws_cloudtrail" "this" {
   count = var.manage_account_baseline ? 1 : 0
 
@@ -143,7 +186,12 @@ resource "aws_cloudtrail" "this" {
   is_multi_region_trail         = true
   include_global_service_events = true
   enable_log_file_validation    = true
-  tags                          = local.tags
+
+  # Stream to CloudWatch Logs in addition to S3.
+  cloud_watch_logs_group_arn = "${aws_cloudwatch_log_group.trail[0].arn}:*"
+  cloud_watch_logs_role_arn  = aws_iam_role.trail_cwl[0].arn
+
+  tags = local.tags
 
   depends_on = [aws_s3_bucket_policy.trail]
 }

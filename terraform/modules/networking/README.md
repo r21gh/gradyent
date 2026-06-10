@@ -14,7 +14,7 @@ Creates one private, tiered VPC (subnets per tier across AZs, route tables, NACL
 
 | Name | Version |
 |------|---------|
-| <a name="provider_aws"></a> [aws](#provider\_aws) | 6.49.0 |
+| <a name="provider_aws"></a> [aws](#provider\_aws) | ~> 6.0 |
 
 ## Modules
 

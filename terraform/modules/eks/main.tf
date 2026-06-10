@@ -29,6 +29,9 @@ resource "aws_eks_cluster" "this" {
   version  = var.kubernetes_version
   role_arn = aws_iam_role.cluster.arn
 
+  # Ship all control-plane logs to CloudWatch (audit and authenticator especially).
+  enabled_cluster_log_types = ["api", "audit", "authenticator", "controllerManager", "scheduler"]
+
   vpc_config {
     subnet_ids              = var.private_subnet_ids
     endpoint_private_access = true
@@ -45,5 +48,5 @@ resource "aws_eks_cluster" "this" {
 
   tags = var.tags
 
-  # TODO: enable control-plane logging, configure access entries, add-ons, node groups.
+  # TODO: configure access entries, add-ons, node groups.
 }

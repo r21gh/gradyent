@@ -69,3 +69,4 @@ boundaries, threats, and the mitigations implemented (or skeletoned) in this rep
 | On-prem security posture | Out of scope of this repo; assumed hardened. |
 | Insider threat with KMS admin | Mitigated by key-policy separation + CloudTrail; not eliminated. |
 | Supply-chain (container images) | Out of network scope; ECR scan + signed images recommended in EKS skeleton. |
+| Broad NACL rules (Trivy AWS-0102/0105) | Accepted; NACLs are a coarse stateless guardrail. Least privilege is enforced by stateful security groups and the Network Firewall egress allow-list, and there is no internet ingress path. See `.trivyignore`. |
