@@ -6,14 +6,14 @@ Composition module that assembles the whole per-region fabric (VPCs, KMS, TGW, e
 ## Requirements
 
 | Name | Version |
-|------|---------|
+| ---- | ------- |
 | <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.10.0 |
 | <a name="requirement_aws"></a> [aws](#requirement\_aws) | ~> 6.0 |
 
 ## Modules
 
 | Name | Source | Version |
-|------|--------|---------|
+| ---- | ------ | ------- |
 | <a name="module_endpoints"></a> [endpoints](#module\_endpoints) | ../endpoints | n/a |
 | <a name="module_firewall"></a> [firewall](#module\_firewall) | ../firewall | n/a |
 | <a name="module_kms"></a> [kms](#module\_kms) | ../kms | n/a |
@@ -26,14 +26,14 @@ Composition module that assembles the whole per-region fabric (VPCs, KMS, TGW, e
 ## Resources
 
 | Name | Type |
-|------|------|
+| ---- | ---- |
 | [aws_ec2_transit_gateway_route.spokes_default_to_inspection](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/ec2_transit_gateway_route) | resource |
 | [aws_vpc_endpoint.workload_gateway](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/vpc_endpoint) | resource |
 
 ## Inputs
 
 | Name | Description | Type | Default | Required |
-|------|-------------|------|---------|:--------:|
+| ---- | ----------- | ---- | ------- | :------: |
 | <a name="input_azs"></a> [azs](#input\_azs) | AZs to spread subnets across (3 recommended). | `list(string)` | n/a | yes |
 | <a name="input_name_prefix"></a> [name\_prefix](#input\_name\_prefix) | Org/env/region prefix, e.g. "gradyent-prod-euw1". | `string` | n/a | yes |
 | <a name="input_onprem_cidr"></a> [onprem\_cidr](#input\_onprem\_cidr) | On-prem CIDR - part of firewall HOME\_NET. | `string` | n/a | yes |
@@ -51,7 +51,7 @@ Composition module that assembles the whole per-region fabric (VPCs, KMS, TGW, e
 ## Outputs
 
 | Name | Description |
-|------|-------------|
+| ---- | ----------- |
 | <a name="output_kms_key_arns"></a> [kms\_key\_arns](#output\_kms\_key\_arns) | KMS CMK ARNs by domain. |
 | <a name="output_sns_alarm_topic_arn"></a> [sns\_alarm\_topic\_arn](#output\_sns\_alarm\_topic\_arn) | SNS topic for network alarms. |
 | <a name="output_tgw_route_table_ids"></a> [tgw\_route\_table\_ids](#output\_tgw\_route\_table\_ids) | TGW route-table IDs by name (hub/spokes/onprem). |

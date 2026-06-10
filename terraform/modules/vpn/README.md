@@ -6,7 +6,7 @@ Redundant Site-to-Site VPN that backs up Direct Connect. Two customer gateways, 
 ## Requirements
 
 | Name | Version |
-|------|---------|
+| ---- | ------- |
 | <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.10.0 |
 | <a name="requirement_aws"></a> [aws](#requirement\_aws) | ~> 6.0 |
 
@@ -17,7 +17,7 @@ No modules.
 ## Resources
 
 | Name | Type |
-|------|------|
+| ---- | ---- |
 | [aws_customer_gateway.this](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/customer_gateway) | resource |
 | [aws_ec2_transit_gateway_route_table_association.this](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/ec2_transit_gateway_route_table_association) | resource |
 | [aws_ec2_transit_gateway_route_table_propagation.this](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/ec2_transit_gateway_route_table_propagation) | resource |
@@ -28,7 +28,7 @@ No modules.
 ## Inputs
 
 | Name | Description | Type | Default | Required |
-|------|-------------|------|---------|:--------:|
+| ---- | ----------- | ---- | ------- | :------: |
 | <a name="input_associate_route_table_id"></a> [associate\_route\_table\_id](#input\_associate\_route\_table\_id) | TGW route-table ID the VPN attachments ASSOCIATE with (the "onprem" table). | `string` | n/a | yes |
 | <a name="input_customer_gateways"></a> [customer\_gateways](#input\_customer\_gateways) | On-prem VPN endpoints. Provide TWO for device-level redundancy (one VPN connection is<br/>created per entry, each with two tunnels => 4 tunnels total, active/active via TGW ECMP).<br/>  ip\_address          : public IP of the on-prem router.<br/>  bgp\_asn             : on-prem BGP ASN (e.g. 65000).<br/>  tunnel1\_inside\_cidr : /30 from the 169.254.0.0/16 APIPA range, unique across ALL tunnels.<br/>  tunnel2\_inside\_cidr : second unique /30.<br/>  tunnel1\_psk\_secret\_arn / tunnel2\_psk\_secret\_arn :<br/>                        Secrets Manager ARNs holding the IPsec pre-shared keys.<br/>                        If null, AWS generates a PSK (retrievable from the connection) -<br/>                        acceptable for non-prod, but supply secrets for production. | <pre>map(object({<br/>    ip_address             = string<br/>    bgp_asn                = number<br/>    tunnel1_inside_cidr    = string<br/>    tunnel2_inside_cidr    = string<br/>    tunnel1_psk_secret_arn = optional(string)<br/>    tunnel2_psk_secret_arn = optional(string)<br/>  }))</pre> | n/a | yes |
 | <a name="input_name_prefix"></a> [name\_prefix](#input\_name\_prefix) | Org/env/region prefix for resource names, e.g. "gradyent-prod-euw1". | `string` | n/a | yes |
@@ -47,7 +47,7 @@ No modules.
 ## Outputs
 
 | Name | Description |
-|------|-------------|
+| ---- | ----------- |
 | <a name="output_customer_gateway_ids"></a> [customer\_gateway\_ids](#output\_customer\_gateway\_ids) | Map of device name => customer gateway ID. |
 | <a name="output_tunnel_count"></a> [tunnel\_count](#output\_tunnel\_count) | Total IPsec tunnels (2 per connection). |
 | <a name="output_tunnel_outside_addresses"></a> [tunnel\_outside\_addresses](#output\_tunnel\_outside\_addresses) | Map of device name => the two AWS-side tunnel public IPs (for on-prem config). |

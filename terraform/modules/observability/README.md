@@ -6,7 +6,7 @@ VPC flow logs (CloudWatch plus an encrypted S3 archive) and the connectivity ala
 ## Requirements
 
 | Name | Version |
-|------|---------|
+| ---- | ------- |
 | <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.10.0 |
 | <a name="requirement_aws"></a> [aws](#requirement\_aws) | ~> 6.0 |
 
@@ -17,7 +17,7 @@ No modules.
 ## Resources
 
 | Name | Type |
-|------|------|
+| ---- | ---- |
 | [aws_cloudwatch_composite_alarm.degraded](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/cloudwatch_composite_alarm) | resource |
 | [aws_cloudwatch_composite_alarm.outage](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/cloudwatch_composite_alarm) | resource |
 | [aws_cloudwatch_dashboard.this](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/cloudwatch_dashboard) | resource |
@@ -47,7 +47,7 @@ No modules.
 ## Inputs
 
 | Name | Description | Type | Default | Required |
-|------|-------------|------|---------|:--------:|
+| ---- | ----------- | ---- | ------- | :------: |
 | <a name="input_name_prefix"></a> [name\_prefix](#input\_name\_prefix) | Org/env/region prefix for resource names. | `string` | n/a | yes |
 | <a name="input_region"></a> [region](#input\_region) | AWS region (for dashboard widgets and metric regions). | `string` | n/a | yes |
 | <a name="input_alarm_kms_key_arn"></a> [alarm\_kms\_key\_arn](#input\_alarm\_kms\_key\_arn) | KMS key ARN for encrypting log groups, S3 archive, and the SNS topic. | `string` | `null` | no |
@@ -63,7 +63,7 @@ No modules.
 ## Outputs
 
 | Name | Description |
-|------|-------------|
+| ---- | ----------- |
 | <a name="output_composite_alarm_names"></a> [composite\_alarm\_names](#output\_composite\_alarm\_names) | Composite alarm names (degraded / outage), for runbook references. |
 | <a name="output_dashboard_name"></a> [dashboard\_name](#output\_dashboard\_name) | Name of the CloudWatch dashboard. |
 | <a name="output_flow_log_bucket"></a> [flow\_log\_bucket](#output\_flow\_log\_bucket) | S3 bucket holding the VPC flow-log archive (null if flow logs disabled). |

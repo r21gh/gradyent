@@ -6,7 +6,7 @@ Direct Connect Gateway plus the transit VIF, associated to both regional Transit
 ## Requirements
 
 | Name | Version |
-|------|---------|
+| ---- | ------- |
 | <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.10.0 |
 | <a name="requirement_aws"></a> [aws](#requirement\_aws) | ~> 6.0 |
 
@@ -17,7 +17,7 @@ No modules.
 ## Resources
 
 | Name | Type |
-|------|------|
+| ---- | ---- |
 | [aws_dx_gateway.this](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/dx_gateway) | resource |
 | [aws_dx_gateway_association.this](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/dx_gateway_association) | resource |
 | [aws_dx_transit_virtual_interface.this](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/dx_transit_virtual_interface) | resource |
@@ -25,7 +25,7 @@ No modules.
 ## Inputs
 
 | Name | Description | Type | Default | Required |
-|------|-------------|------|---------|:--------:|
+| ---- | ----------- | ---- | ------- | :------: |
 | <a name="input_dx_connection_id"></a> [dx\_connection\_id](#input\_dx\_connection\_id) | ID of the PHYSICAL Direct Connect connection (dxcon-...). Ordered out-of-band from AWS /<br/>the colo provider (LOA-CFA cross-connect) and imported/referenced here.<br/>MACsec (layer-2 encryption) is enabled on this connection where the port supports it. | `string` | n/a | yes |
 | <a name="input_dx_gateway_asn"></a> [dx\_gateway\_asn](#input\_dx\_gateway\_asn) | Amazon-side BGP ASN for the Direct Connect Gateway (global). Distinct from each TGW ASN. | `number` | n/a | yes |
 | <a name="input_name_prefix"></a> [name\_prefix](#input\_name\_prefix) | Org/env prefix for resource names, e.g. "gradyent-prod". | `string` | n/a | yes |
@@ -38,7 +38,7 @@ No modules.
 ## Outputs
 
 | Name | Description |
-|------|-------------|
+| ---- | ----------- |
 | <a name="output_dx_gateway_association_ids"></a> [dx\_gateway\_association\_ids](#output\_dx\_gateway\_association\_ids) | Map of region label => DX Gateway association ID. |
 | <a name="output_dx_gateway_id"></a> [dx\_gateway\_id](#output\_dx\_gateway\_id) | ID of the Direct Connect Gateway. |
 | <a name="output_transit_vif_id"></a> [transit\_vif\_id](#output\_transit\_vif\_id) | ID of the transit virtual interface. |

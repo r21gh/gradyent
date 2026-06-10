@@ -6,7 +6,7 @@ The regional routing hub. Builds the Transit Gateway with ECMP and segmented rou
 ## Requirements
 
 | Name | Version |
-|------|---------|
+| ---- | ------- |
 | <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.10.0 |
 | <a name="requirement_aws"></a> [aws](#requirement\_aws) | ~> 6.0 |
 
@@ -17,7 +17,7 @@ No modules.
 ## Resources
 
 | Name | Type |
-|------|------|
+| ---- | ---- |
 | [aws_ec2_transit_gateway.this](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/ec2_transit_gateway) | resource |
 | [aws_ec2_transit_gateway_route_table.this](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/ec2_transit_gateway_route_table) | resource |
 | [aws_ec2_transit_gateway_route_table_association.this](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/ec2_transit_gateway_route_table_association) | resource |
@@ -27,7 +27,7 @@ No modules.
 ## Inputs
 
 | Name | Description | Type | Default | Required |
-|------|-------------|------|---------|:--------:|
+| ---- | ----------- | ---- | ------- | :------: |
 | <a name="input_amazon_side_asn"></a> [amazon\_side\_asn](#input\_amazon\_side\_asn) | Amazon-side BGP ASN for this Transit Gateway (must be unique per region in the design). | `number` | n/a | yes |
 | <a name="input_name_prefix"></a> [name\_prefix](#input\_name\_prefix) | Org/env/region prefix for resource names, e.g. "gradyent-prod-euw1". | `string` | n/a | yes |
 | <a name="input_route_table_names"></a> [route\_table\_names](#input\_route\_table\_names) | Names of the TGW route tables to create for segmentation. Typical set:<br/>  ["hub", "spokes", "onprem"]<br/>- "spokes" : workload/shared attachments associate here; default route -> inspection.<br/>- "onprem" : DX/VPN attachments associate here; can reach spokes directly.<br/>- "hub"    : inspection VPC attachment; sees everything. | `list(string)` | n/a | yes |
@@ -38,7 +38,7 @@ No modules.
 ## Outputs
 
 | Name | Description |
-|------|-------------|
+| ---- | ----------- |
 | <a name="output_amazon_side_asn"></a> [amazon\_side\_asn](#output\_amazon\_side\_asn) | Amazon-side ASN of this TGW. |
 | <a name="output_route_table_ids"></a> [route\_table\_ids](#output\_route\_table\_ids) | Map of route-table name => TGW route-table ID (for static routes to NFW, etc.). |
 | <a name="output_transit_gateway_arn"></a> [transit\_gateway\_arn](#output\_transit\_gateway\_arn) | ARN of the Transit Gateway (needed for DX Gateway / peering associations). |

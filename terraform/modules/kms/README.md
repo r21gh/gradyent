@@ -6,7 +6,7 @@ Customer-managed KMS keys, one per data domain, with admin/user separation, rota
 ## Requirements
 
 | Name | Version |
-|------|---------|
+| ---- | ------- |
 | <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.10.0 |
 | <a name="requirement_aws"></a> [aws](#requirement\_aws) | ~> 6.0 |
 
@@ -17,7 +17,7 @@ No modules.
 ## Resources
 
 | Name | Type |
-|------|------|
+| ---- | ---- |
 | [aws_kms_alias.this](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/kms_alias) | resource |
 | [aws_kms_key.this](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/kms_key) | resource |
 | [aws_caller_identity.current](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/data-sources/caller_identity) | data source |
@@ -27,7 +27,7 @@ No modules.
 ## Inputs
 
 | Name | Description | Type | Default | Required |
-|------|-------------|------|---------|:--------:|
+| ---- | ----------- | ---- | ------- | :------: |
 | <a name="input_keys"></a> [keys](#input\_keys) | One customer-managed CMK per data domain, so blast radius and key policies stay isolated<br/>(for example "s3-data", "ebs", "rds", "logs", "eks-secrets").<br/><br/>Each entry:<br/>  description     : what the key protects.<br/>  grant\_services  : AWS resource services that use the key through KMS grants<br/>                    (s3, ebs/ec2, rds, eks). These set GrantIsForAWSResource = true.<br/>  policy\_services : services that need usage permission directly in the key policy<br/>                    rather than via a grant (CloudWatch Logs, VPC flow-log delivery). | <pre>map(object({<br/>    description     = string<br/>    grant_services  = optional(list(string), [])<br/>    policy_services = optional(list(string), [])<br/>  }))</pre> | n/a | yes |
 | <a name="input_name_prefix"></a> [name\_prefix](#input\_name\_prefix) | Org/env/region prefix for resource names and key aliases. | `string` | n/a | yes |
 | <a name="input_deletion_window_in_days"></a> [deletion\_window\_in\_days](#input\_deletion\_window\_in\_days) | Waiting period before a scheduled key deletion completes. | `number` | `30` | no |
@@ -39,7 +39,7 @@ No modules.
 ## Outputs
 
 | Name | Description |
-|------|-------------|
+| ---- | ----------- |
 | <a name="output_alias_names"></a> [alias\_names](#output\_alias\_names) | Map of logical key name => alias. |
 | <a name="output_key_arns"></a> [key\_arns](#output\_key\_arns) | Map of logical key name => KMS key ARN. |
 | <a name="output_key_ids"></a> [key\_ids](#output\_key\_ids) | Map of logical key name => KMS key ID. |
