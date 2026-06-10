@@ -1,6 +1,7 @@
 variable "region" {
-  type    = string
-  default = "eu-central-1"
+  description = "AWS region for the DR stack."
+  type        = string
+  default     = "eu-central-1"
 }
 
 variable "deploy_role_arn" {
@@ -9,8 +10,9 @@ variable "deploy_role_arn" {
 }
 
 variable "azs" {
-  type    = list(string)
-  default = ["eu-central-1a", "eu-central-1b", "eu-central-1c"]
+  description = "Availability Zones to spread subnets across."
+  type        = list(string)
+  default     = ["eu-central-1a", "eu-central-1b", "eu-central-1c"]
 }
 
 variable "customer_gateways" {
@@ -27,16 +29,19 @@ variable "customer_gateways" {
 }
 
 variable "key_administrator_arns" {
-  type    = list(string)
-  default = []
+  description = "IAM principals allowed to administer the KMS keys."
+  type        = list(string)
+  default     = []
 }
 
 variable "key_user_arns" {
-  type    = list(string)
-  default = []
+  description = "IAM principals allowed to use the KMS keys (e.g. the ML pipeline role)."
+  type        = list(string)
+  default     = []
 }
 
 variable "alarm_subscriptions" {
-  type    = map(string)
-  default = {}
+  description = "SNS alarm subscriptions, e.g. { email = \"netops@gradyent.com\" }."
+  type        = map(string)
+  default     = {}
 }

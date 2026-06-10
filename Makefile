@@ -1,5 +1,5 @@
 # Convenience targets. Per-stack ops still use the binary directly (see terraform/README.md).
-.PHONY: fmt validate-modules test help
+.PHONY: fmt validate-modules test docs help
 
 # Use whichever binary is installed: prefer terraform, fall back to tofu (OpenTofu).
 # Override explicitly with:  make fmt TF=tofu
@@ -14,6 +14,7 @@ help:
 	@echo "make fmt              - $(notdir $(TF)) fmt -recursive"
 	@echo "make validate-modules - validate each leaf module (no backend/init of envs)"
 	@echo "make test             - run native tests for every module with a tests/ dir"
+	@echo "make docs             - regenerate each module README with terraform-docs"
 
 fmt:
 	$(TF) fmt -recursive terraform/
@@ -31,3 +32,7 @@ test:
 		echo "== test $$d =="; \
 		$(TF) -chdir=$$d init -backend=false >/dev/null && $(TF) -chdir=$$d test || exit 1; \
 	done
+
+# Regenerate the terraform-docs section of each module README (needs terraform-docs on PATH).
+docs:
+	@for d in terraform/modules/*/; do terraform-docs --config .terraform-docs.yml $$d; done

@@ -1,45 +1,44 @@
 name: Docs
 
-# Keep each module's README terraform-docs section current.
-# On PRs: fail if the generated docs are out of date.
-# On push to main: regenerate and commit any drift.
+# Verify each module's terraform-docs section is up to date. Runs the terraform-docs binary
+# directly (no Docker / external registry) and fails if regenerating would change anything.
+# Keep docs current locally with `make docs`.
 on:
   pull_request:
-    paths: ["terraform/modules/**"]
+    paths: ["terraform/modules/**", ".terraform-docs.yml"]
   push:
     branches: [main]
-    paths: ["terraform/modules/**"]
+    paths: ["terraform/modules/**", ".terraform-docs.yml"]
 
 permissions:
-  contents: write
+  contents: read
+
+env:
+  TERRAFORM_DOCS_VERSION: "v0.24.0"
 
 jobs:
   terraform-docs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
-        with:
-          ref: ${{ github.head_ref }}
 
-      - name: Render docs (fail on diff for PRs)
-        if: github.event_name == 'pull_request'
-        uses: terraform-docs/gh-actions@v1.4.1
-        with:
-          working-dir: terraform/modules
-          config-file: ${{ github.workspace }}/.terraform-docs.yml
-          output-file: README.md
-          output-method: inject
-          recursive: true
-          fail-on-diff: true
+      - name: Install terraform-docs
+        run: |
+          curl -sSLo /tmp/tfdocs.tgz \
+            "https://github.com/terraform-docs/terraform-docs/releases/download/${TERRAFORM_DOCS_VERSION}/terraform-docs-${TERRAFORM_DOCS_VERSION}-linux-amd64.tar.gz"
+          tar -xzf /tmp/tfdocs.tgz -C /tmp terraform-docs
+          sudo install -m0755 /tmp/terraform-docs /usr/local/bin/terraform-docs
+          terraform-docs --version
 
-      - name: Render and commit docs (main)
-        if: github.event_name == 'push'
-        uses: terraform-docs/gh-actions@v1.4.1
-        with:
-          working-dir: terraform/modules
-          config-file: ${{ github.workspace }}/.terraform-docs.yml
-          output-file: README.md
-          output-method: inject
-          recursive: true
-          git-push: true
-          git-commit-message: "docs: update terraform-docs"
+      - name: Regenerate module docs
+        run: |
+          for d in terraform/modules/*/; do
+            terraform-docs --config .terraform-docs.yml "$d"
+          done
+
+      - name: Fail if docs are out of date
+        run: |
+          if ! git diff --exit-code -- terraform/modules; then
+            echo "::error::Module docs are out of date. Run 'make docs' and commit the result."
+            exit 1
+          fi

@@ -10,6 +10,13 @@ output:
     {{ .Content }}
     <!-- END_TF_DOCS -->
 
+# Hide the Providers section: it renders the *resolved* provider version when a module is
+# initialized and the *constraint* when it is not, which makes generated docs depend on init
+# state. The Requirements section already shows the version constraint deterministically.
+sections:
+  hide:
+    - providers
+
 sort:
   enabled: true
   by: required

@@ -1,11 +1,12 @@
 name: Deploy
 
-# Apply on push to main (or on demand). The order matches the dependency graph in
+# Manual apply (workflow_dispatch). The order matches the dependency graph in
 # terraform/README.md: both regions first, then the global stacks that read their state.
+#
+# This is intentionally NOT triggered on push: applying needs the OIDC roles, the `prod`
+# environment, and the CI_TFVARS secret (see .github/workflows/README.md). Once those are
+# configured you can either run it from the Actions tab or re-add a `push` trigger.
 on:
-  push:
-    branches: [main]
-    paths: ["terraform/**"]
   workflow_dispatch:
 
 permissions:
