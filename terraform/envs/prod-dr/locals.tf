@@ -14,9 +14,8 @@ locals {
   name_prefix = "${local.org}-${local.environment}-${local.region_short}"
 
   # BGP and addressing for the DR region (non-overlapping with primary).
-  tgw_asn         = 64514
-  region_supernet = "10.20.0.0/14"
-  onprem_cidr     = "10.0.0.0/16"
+  tgw_asn     = 64514
+  onprem_cidr = "10.0.0.0/16"
   vpc_cidrs = {
     workload   = "10.20.0.0/16"
     inspection = "10.21.0.0/16"

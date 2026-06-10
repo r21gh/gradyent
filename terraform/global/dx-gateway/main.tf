@@ -9,11 +9,11 @@ module "dx" {
   tgw_associations = {
     euw1 = {
       transit_gateway_id = data.terraform_remote_state.primary.outputs.transit_gateway_id
-      allowed_prefixes   = [local.region_supernets.euw1]
+      allowed_prefixes   = local.region_prefixes.euw1
     }
     euc1 = {
       transit_gateway_id = data.terraform_remote_state.dr.outputs.transit_gateway_id
-      allowed_prefixes   = [local.region_supernets.euc1]
+      allowed_prefixes   = local.region_prefixes.euc1
     }
   }
   tags = local.common_tags

@@ -62,3 +62,6 @@ terraform apply -var-file=terraform.tfvars
 - Naming: `{org}-{env}-{region-short}-{component}` via each stack's `name_prefix` local.
 - No secrets in code: IPsec PSKs and BGP auth keys come from Secrets Manager by ARN.
 - Cross-stack wiring uses `terraform_remote_state`, not copy/pasted IDs.
+- Modules ship native tests (`<module>/tests/*.tftest.hcl`) that run offline with mock
+  providers - `make test`, or `terraform -chdir=modules/<m> test`. They cover CIDR math, input
+  validation, crypto defaults, and conditional resource creation.

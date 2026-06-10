@@ -10,9 +10,8 @@ module "region" {
   azs         = var.azs
   tgw_asn     = local.tgw_asn
 
-  vpc_cidrs       = local.vpc_cidrs
-  region_supernet = local.region_supernet
-  onprem_cidr     = local.onprem_cidr
+  vpc_cidrs   = local.vpc_cidrs
+  onprem_cidr = local.onprem_cidr
 
   dx_connection_id  = var.dx_connection_id
   customer_gateways = var.customer_gateways

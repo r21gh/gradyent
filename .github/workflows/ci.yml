@@ -61,6 +61,26 @@ jobs:
           terraform -chdir="${{ matrix.dir }}" init -backend=false -input=false
           terraform -chdir="${{ matrix.dir }}" validate
 
+  # Native `terraform test` for every module that ships a tests/ directory. Mock providers
+  # mean these run with no AWS credentials and make no API calls.
+  test:
+    name: terraform test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: ${{ env.TERRAFORM_VERSION }}
+      - name: Run module tests
+        run: |
+          set -e
+          for d in $(find terraform/modules -type d -name tests | xargs -n1 dirname); do
+            echo "::group::terraform test $d"
+            terraform -chdir="$d" init -backend=false -input=false
+            terraform -chdir="$d" test
+            echo "::endgroup::"
+          done
+
   tflint:
     name: tflint
     runs-on: ubuntu-latest

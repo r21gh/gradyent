@@ -44,7 +44,6 @@ Composition module that assembles the whole per-region fabric (VPCs, KMS, TGW, e
 | <a name="input_name_prefix"></a> [name\_prefix](#input\_name\_prefix) | Org/env/region prefix, e.g. "gradyent-prod-euw1". | `string` | n/a | yes |
 | <a name="input_onprem_cidr"></a> [onprem\_cidr](#input\_onprem\_cidr) | On-prem CIDR - part of firewall HOME\_NET. | `string` | n/a | yes |
 | <a name="input_region"></a> [region](#input\_region) | AWS region for this stack. | `string` | n/a | yes |
-| <a name="input_region_supernet"></a> [region\_supernet](#input\_region\_supernet) | Supernet covering all VPCs in this region (e.g. 10.10.0.0/14) - used for endpoint SG + firewall HOME\_NET. | `string` | n/a | yes |
 | <a name="input_tgw_asn"></a> [tgw\_asn](#input\_tgw\_asn) | Amazon-side ASN for this region's Transit Gateway. | `number` | n/a | yes |
 | <a name="input_vpc_cidrs"></a> [vpc\_cidrs](#input\_vpc\_cidrs) | CIDRs for the three spoke VPCs in this region. | <pre>object({<br/>    workload   = string<br/>    inspection = string<br/>    shared     = string<br/>  })</pre> | n/a | yes |
 | <a name="input_alarm_subscriptions"></a> [alarm\_subscriptions](#input\_alarm\_subscriptions) | SNS alarm subscriptions, e.g. { email = "netops@gradyent.com" }. | `map(string)` | `{}` | no |

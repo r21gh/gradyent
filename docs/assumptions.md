@@ -21,14 +21,21 @@ Single RFC1918 supernet `10.0.0.0/8`, carved so on-prem and each region never ov
 |---------|------|-------|
 | On-prem data center | `10.0.0.0/16` | Advertised into AWS via BGP over DX + VPN. |
 | Reserved (future on-prem / branch) | `10.1.0.0/16` - `10.9.0.0/16` | Headroom. |
-| **Primary region** (`eu-west-1`) | `10.10.0.0/14` | Covers the three spoke VPCs below. |
+| **Primary region** (`eu-west-1`) | three `/16`s below | See note: no single aligned `/14` covers them. |
 | - Workload VPC (EKS) | `10.10.0.0/16` | Private subnets only. |
 | - Inspection VPC | `10.11.0.0/16` | AWS Network Firewall. |
 | - Shared-services VPC | `10.12.0.0/16` | VPC endpoints, DNS, CI runners. |
-| **DR region** (`eu-central-1`) | `10.20.0.0/14` | Mirrors primary, non-overlapping. |
+| **DR region** (`eu-central-1`) | three `/16`s below | Mirrors primary, non-overlapping. |
 | - Workload VPC (EKS) | `10.20.0.0/16` | |
 | - Inspection VPC | `10.21.0.0/16` | |
 | - Shared-services VPC | `10.22.0.0/16` | |
+
+> **CIDR note.** `10.10.0.0/14` is *not* a valid network address (the aligned `/14` holding
+> `10.10` is `10.8.0.0/14`, which also would not cover the `10.12` shared VPC). So the code does
+> not use a single regional summary: security groups, the firewall HOME_NET, and the Direct
+> Connect advertisement all use the explicit list of the three `/16` VPC CIDRs, which are all
+> valid network addresses. A `terraform test` asserting the endpoint security group catches this
+> class of mistake.
 
 Per-VPC subnetting: 3 AZs × {private-workload, private-data, tgw-attachment, firewall}
 `/20`-`/24` subnets. See `terraform/modules/networking`.

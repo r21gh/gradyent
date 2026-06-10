@@ -11,7 +11,7 @@ module "endpoints" {
   vpc_id              = module.vpcs["shared"].vpc_id
   subnet_ids          = module.vpcs["shared"].subnet_ids_by_tier["endpoints"]
   route_table_ids     = [module.vpcs["shared"].route_table_ids_by_tier["endpoints"]]
-  allowed_cidr_blocks = [var.region_supernet]
+  allowed_cidr_blocks = local.spoke_cidrs
   tags                = local.tags
 }
 

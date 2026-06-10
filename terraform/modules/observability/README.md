@@ -14,7 +14,7 @@ VPC flow logs (CloudWatch plus an encrypted S3 archive) and the connectivity ala
 
 | Name | Version |
 |------|---------|
-| <a name="provider_aws"></a> [aws](#provider\_aws) | 6.49.0 |
+| <a name="provider_aws"></a> [aws](#provider\_aws) | ~> 6.0 |
 
 ## Modules
 

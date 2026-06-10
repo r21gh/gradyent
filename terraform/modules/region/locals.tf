@@ -15,6 +15,11 @@ locals {
     shared     = { cidr = var.vpc_cidrs.shared, tiers = ["endpoints", "tgw"] }
   }
 
+  # The three spoke /16 CIDRs as an explicit list. We use this (not a single summary supernet)
+  # for security-group and firewall scoping, because 10.10/11/12 do not sit inside one clean,
+  # aligned /14 - and the AWS provider rightly rejects a CIDR that is not a network address.
+  spoke_cidrs = [for v in local.spoke_vpcs : v.cidr]
+
   # Display names used in resource names (kept readable, not abbreviated).
   vpc_display_name = {
     workload   = "workload"

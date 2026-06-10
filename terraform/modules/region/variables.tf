@@ -27,11 +27,6 @@ variable "vpc_cidrs" {
   })
 }
 
-variable "region_supernet" {
-  description = "Supernet covering all VPCs in this region (e.g. 10.10.0.0/14) - used for endpoint SG + firewall HOME_NET."
-  type        = string
-}
-
 variable "onprem_cidr" {
   description = "On-prem CIDR - part of firewall HOME_NET."
   type        = string

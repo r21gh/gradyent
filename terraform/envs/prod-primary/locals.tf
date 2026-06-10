@@ -15,9 +15,8 @@ locals {
   name_prefix = "${local.org}-${local.environment}-${local.region_short}"
 
   # BGP and addressing for this region (see docs/assumptions.md for the full plan).
-  tgw_asn         = 64513
-  region_supernet = "10.10.0.0/14"
-  onprem_cidr     = "10.0.0.0/16"
+  tgw_asn     = 64513
+  onprem_cidr = "10.0.0.0/16"
   vpc_cidrs = {
     workload   = "10.10.0.0/16"
     inspection = "10.11.0.0/16"
